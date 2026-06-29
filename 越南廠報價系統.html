@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>怡業越南廠報價系統 v2.12</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #1f4e78;
+  --primary-light: #2e75b6;
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --border: #e1e5eb;
+  --text: #2c3e50;
+  --muted: #7f8c9b;
+  --red: #c0392b;
+  --red-bg: #fde8e8;
+  --orange: #d68910;
+  --orange-bg: #fef5e7;
+  --yellow: #f1c40f;
+  --yellow-bg: #fffbe6;
+  --green: #27ae60;
+  --green-bg: #e8f8ef;
+  --accent: #8e44ad;
+  --accent-bg: #f4ecf7;
+  --teal: #16a085;
+  --teal-bg: #e8f6f3;
+}
+body { font-family: "Microsoft JhengHei","Segoe UI","PingFang TC",-apple-system,sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; font-size: 14px; }
+.app { max-width: 1400px; margin: 0 auto; padding: 20px; }
+header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 20px 28px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(31,78,120,0.15); }
+header h1 { font-size: 22px; margin-bottom: 4px; }
+header .subtitle { font-size: 13px; opacity: 0.85; }
+.version-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 10px; font-size: 11px; margin-left: 8px; }
+
+/* Mode Switch Bar */
+.mode-bar { background: white; border-radius: 10px; padding: 12px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.03); flex-wrap: wrap; }
+.mode-label { font-weight: 700; color: var(--primary); font-size: 14px; }
+.mode-switch { display: inline-flex; background: var(--bg); border-radius: 8px; padding: 4px; gap: 2px; }
+.mode-btn { padding: 8px 18px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); transition: all 0.15s; }
+.mode-btn:hover { color: var(--primary); }
+.mode-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.mode-btn.active.target { color: var(--teal); }
+.mode-info { font-size: 12px; color: var(--muted); flex: 1; min-width: 200px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid var(--border); flex-wrap: wrap; }
+.tab { padding: 12px 22px; cursor: pointer; background: transparent; border: none; font-size: 15px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; transition: all 0.2s; font-family: inherit; }
+.tab:hover { color: var(--primary); }
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.panel { display: none; }
+.panel.active { display: block; }
+.card { background: var(--card); border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 16px; }
+.card h2 { font-size: 16px; margin-bottom: 14px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+.card h2::before { content: ""; width: 4px; height: 18px; background: var(--primary); border-radius: 2px; }
+.card h3 { font-size: 13px; margin: 12px 0 8px; color: var(--primary); font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: white; color: var(--text); font-family: inherit; }
+input:focus, select:focus { outline: none; border-color: var(--primary-light); }
+input[type=range] { padding: 0; height: 6px; -webkit-appearance: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); cursor: pointer; }
+.input-group { margin-bottom: 12px; }
+.input-suffix { position: relative; }
+.input-suffix .suffix { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
+.input-suffix input { padding-right: 40px; }
+
+.stat { background: linear-gradient(135deg, var(--bg), white); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); }
+.stat .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.stat .value { font-size: 20px; font-weight: 700; color: var(--primary); }
+.stat .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.stat.green .value { color: var(--green); }
+.stat.red .value { color: var(--red); }
+.stat.teal .value { color: var(--teal); }
+.stat.accent .value { color: var(--accent); }
+
+.result-box { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 20px; border-radius: 10px; margin-top: 16px; transition: background 0.3s; }
+.result-box.target-mode { background: linear-gradient(135deg, var(--teal), #1abc9c); }
+.result-box.current-mode { background: linear-gradient(135deg, #d68910, #f39c12); }
+.mode-btn[id="m_current"].active { color: var(--orange); }
+.result-box .big-label { font-size: 12px; opacity: 0.85; }
+.result-box .big-value { font-size: 36px; font-weight: 700; margin: 8px 0; }
+.result-box .breakdown { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); }
+.result-box .breakdown-item { font-size: 13px; }
+.result-box .breakdown-item .b-label { opacity: 0.75; font-size: 11px; }
+
+/* Side-by-side comparison */
+.compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.compare-item { padding: 14px; border-radius: 8px; }
+.compare-item.actual { background: var(--bg); border: 2px solid var(--primary-light); }
+.compare-item.target { background: var(--teal-bg); border: 2px solid var(--teal); }
+.compare-item .ctitle { font-size: 11px; font-weight: 600; opacity: 0.7; margin-bottom: 2px; }
+.compare-item .cvalue { font-size: 22px; font-weight: 700; }
+.compare-item.actual .cvalue { color: var(--primary); }
+.compare-item.target .cvalue { color: var(--teal); }
+.compare-item .csub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.compare-diff { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 4px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--primary); color: white; padding: 10px 8px; text-align: left; font-weight: 600; position: sticky; top: 0; z-index: 10; font-size: 12px; }
+td { padding: 8px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--bg); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.tag-red { background: var(--red-bg); color: var(--red); }
+.tag-orange { background: var(--orange-bg); color: var(--orange); }
+.tag-yellow { background: var(--yellow-bg); color: #9a7b0a; }
+.tag-green { background: var(--green-bg); color: var(--green); }
+.tag-blue { background: #e3f0fb; color: var(--primary); }
+.tag-teal { background: var(--teal-bg); color: var(--teal); }
+
+.filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; align-items: end; }
+.filters > div { flex: 1; min-width: 140px; }
+
+button.btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; background: var(--primary); color: white; font-weight: 600; font-family: inherit; font-size: 14px; }
+button.btn:hover { background: var(--primary-light); }
+button.btn.ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+
+.scroll-table { max-height: 600px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+
+.rate-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap: 8px; padding: 10px; align-items: center; border-bottom: 1px solid var(--border); }
+.rate-row.header { background: var(--primary); color: white; font-weight: 600; font-size: 12px; }
+.rate-row.header > div { padding: 4px; }
+
+.machine-row { display: grid; grid-template-columns: 1fr 1.5fr 1fr 1fr 1.5fr; gap: 10px; padding: 10px; align-items: center; border-bottom: 1px solid var(--border); font-size: 13px; }
+.machine-row.header { background: var(--primary); color: white; font-weight: 600; font-size: 12px; }
+
+.note { font-size: 12px; color: var(--muted); padding: 10px 14px; background: var(--bg); border-left: 3px solid var(--primary-light); border-radius: 4px; margin: 8px 0; }
+.note-warn { font-size: 12px; padding: 10px 14px; background: var(--yellow-bg); border-left: 3px solid var(--yellow); border-radius: 4px; margin: 8px 0; color: #806000; }
+.note-success { font-size: 12px; padding: 10px 14px; background: var(--green-bg); border-left: 3px solid var(--green); border-radius: 4px; margin: 8px 0; color: var(--green); }
+.note-teal { font-size: 12px; padding: 10px 14px; background: var(--teal-bg); border-left: 3px solid var(--teal); border-radius: 4px; margin: 8px 0; color: var(--teal); }
+
+.summary-bar { display: flex; gap: 16px; padding: 12px 16px; background: white; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+.summary-bar > div { font-size: 13px; }
+.summary-bar strong { color: var(--primary); }
+
+.formula { background: #fafbfc; border: 1px dashed var(--border); padding: 10px 14px; border-radius: 6px; font-family: "Consolas",monospace; font-size: 13px; color: var(--text); }
+.formula .var { color: var(--accent); font-weight: 600; }
+
+.kicker { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.advisor-suggest { background: var(--accent-bg); padding: 6px 10px; border-radius: 4px; font-size: 12px; color: var(--accent); margin-top: 4px; display: none; }
+.advisor-suggest.show { display: block; }
+
+/* Sensitivity Chart-like Display */
+.sens-grid { display: grid; grid-template-columns: 60px 1fr 80px; gap: 6px; align-items: center; font-size: 12px; padding: 4px 0; }
+.sens-bar-bg { background: var(--bg); height: 22px; border-radius: 4px; overflow: hidden; position: relative; }
+.sens-bar-fill { background: linear-gradient(90deg, var(--green), var(--primary)); height: 100%; border-radius: 4px; transition: width 0.3s; }
+.sens-bar-current { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); }
+
+/* Calc Mode Inner Toggle */
+.calc-mode-bar { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 8px; margin-bottom: 14px; }
+.calc-mode-btn { flex: 1; padding: 8px 12px; border: none; background: transparent; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); transition: all 0.15s; }
+.calc-mode-btn:hover { color: var(--primary); }
+.calc-mode-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.calc-sub-panel { display: none; }
+.calc-sub-panel.active { display: block; }
+.bom-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+.bom-table th { background: var(--primary); color: white; padding: 6px 4px; font-size: 11px; text-align: left; }
+.bom-table td { padding: 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.bom-table input, .bom-table select { padding: 4px 6px; font-size: 12px; border: 1px solid var(--border); border-radius: 4px; width: 100%; min-width: 50px; }
+.bom-add-btn { padding: 4px 10px; font-size: 12px; background: var(--primary); color: white; border: none; border-radius: 4px; cursor: pointer; font-family: inherit; margin-left: 8px; }
+.bom-add-btn:hover { background: var(--primary-light); }
+.bom-del-btn { padding: 2px 6px; font-size: 12px; background: var(--red-bg); color: var(--red); border: none; border-radius: 4px; cursor: pointer; }
+.bom-del-btn:hover { background: var(--red); color: white; }
+.bom-type-made { background: #e8f4fc; }
+.bom-type-buy { background: #fef9e7; }
+.bom-section-title { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 4px; }
+.bom-section-title h3 { margin: 0; padding: 0; border: none; }
+.bom-subtotal { padding: 6px 10px; background: var(--bg); border-radius: 4px; font-size: 12px; margin: 4px 0; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <h1>怡業越南廠報價系統<span class="version-badge">v2.12</span></h1>
+  <div class="subtitle">441 筆料號 | 29 台機隊 | BOM 模式 + 三模式 (現行/實際/目標) + 稼動率敏感度</div>
+</header>
+
+<!-- ============ MODE SWITCH BAR ============ -->
+<div class="mode-bar">
+  <span class="mode-label">📊 報價模式：</span>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="m_current" onclick="setMode('current')">現行模式 (400k)</button>
+    <button class="mode-btn" id="m_actual" onclick="setMode('actual')">實際模式 (437k)</button>
+    <button class="mode-btn target" id="m_target" onclick="setMode('target')">目標模式 (360k)</button>
+  </div>
+  <div class="mode-info" id="mode_info">現行 BOM 採用率：注塑 80k+400k、裝配 60k+80k</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="calc">① 新品報價計算器</button>
+  <button class="tab" data-tab="audit">② 現有料號體檢</button>
+  <button class="tab" data-tab="rates">③ 費率設定 (整合)</button>
+  <button class="tab" data-tab="machines">④ 機隊資訊</button>
+  <button class="tab" data-tab="sens">⑤ 稼動率敏感度</button>
+  <button class="tab" data-tab="logic">⑥ 計算邏輯說明</button>
+</div>
+
+<!-- ============== TAB 1: CALCULATOR ============== -->
+<div class="panel active" id="panel-calc">
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>產品設定</h2>
+
+      <div class="calc-mode-bar">
+        <button class="calc-mode-btn active" data-cmode="simple" onclick="setCalcMode('simple')">簡易試算 (單一料件)</button>
+        <button class="calc-mode-btn" data-cmode="bom" onclick="setCalcMode('bom')">BOM 完整報價 (多料件+工序)</button>
+      </div>
+
+      <div class="calc-sub-panel active" id="calc-simple-panel">
+
+      <div class="input-group">
+        <label>產品類別</label>
+        <select id="c_cat">
+          <option value="injection">① 注塑 (4開頭自製件 / 含後段裝配)</option>
+          <option value="finished">② 純裝配/組裝/包裝 (無注塑)</option>
+          <option value="laser">③ 雷雕加工 (D0LD)</option>
+          <option value="print">④ 印刷Logo (D0YS)</option>
+          <option value="simple_pack">⑤ 簡易包裝/再貼標 (GxSH)</option>
+        </select>
+      </div>
+
+      <h3>1. 材料</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>原物料成本 (VND/件)</label>
+          <div class="input-suffix"><input type="number" id="c_mat" value="3000" min="0"><span class="suffix">VND</span></div>
+        </div>
+        <div class="input-group">
+          <label>損耗率</label>
+          <div class="input-suffix"><input type="number" id="c_loss" value="3" min="0" step="0.5"><span class="suffix">%</span></div>
+        </div>
+      </div>
+
+      <h3>2. 注塑工序</h3>
+      <div class="grid-3">
+        <div class="input-group">
+          <label>機台級距</label>
+          <select id="c_machine">
+            <option value="small" selected>≤200噸 (26台) — 主力機隊</option>
+            <option value="mid">300/360噸 (2台) — 中大型</option>
+            <option value="large">550噸 (1台) — VR550 超大型</option>
+            <option value="none">無注塑工序</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>成型周期 (秒/模)</label>
+          <div class="input-suffix"><input type="number" id="c_cycle" value="23" min="0" step="0.1"><span class="suffix">秒</span></div>
+        </div>
+        <div class="input-group">
+          <label>穴數</label>
+          <input type="number" id="c_cavity" value="1" min="1">
+        </div>
+      </div>
+      <div class="note">每件機時 = 成型周期 ÷ 穴數 = <strong id="c_per_part_sec">23.0</strong> 秒/件</div>
+
+      <h3>3. 裝配/包裝</h3>
+      <div class="input-group">
+        <label>裝配+包裝工時 (秒/件)</label>
+        <div class="input-suffix"><input type="number" id="c_asm_sec" value="30" min="0" step="0.5"><span class="suffix">秒/件</span></div>
+      </div>
+
+      <h3>4. 良率與換模</h3>
+      <div class="grid-3">
+        <div class="input-group">
+          <label>良率</label>
+          <div class="input-suffix"><input type="number" id="c_yield" value="97" min="50" max="100" step="0.5"><span class="suffix">%</span></div>
+        </div>
+        <div class="input-group">
+          <label>換模/起機時間</label>
+          <div class="input-suffix"><input type="number" id="c_setup" value="3" min="0" step="0.5"><span class="suffix">hr</span></div>
+        </div>
+        <div class="input-group">
+          <label>訂單批量</label>
+          <input type="number" id="c_qty" value="5000" min="1">
+        </div>
+      </div>
+
+      <h3>5. 模具/治具攤提 (選填)</h3>
+      <div class="grid-2">
+        <div class="input-group">
+          <label>模具費總額 (VND)</label>
+          <input type="number" id="c_tool" value="0" min="0">
+        </div>
+        <div class="input-group">
+          <label>攤提總數量 (件)</label>
+          <input type="number" id="c_tool_n" value="100000" min="1">
+        </div>
+      </div>
+
+      </div><!-- /simple panel -->
+
+      <div class="calc-sub-panel" id="calc-bom-panel">
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label>產品料號</label>
+            <input type="text" id="b_pn" placeholder="例: 8HSR140001">
+          </div>
+          <div class="input-group">
+            <label>產品品名</label>
+            <input type="text" id="b_name" placeholder="例: 油底壳插塞卡扣彩卡包裝">
+          </div>
+        </div>
+
+        <div class="bom-section-title">
+          <h3>1. 自製件 (注塑) — 4開頭料號</h3>
+          <button class="bom-add-btn" onclick="addBomMade()">+ 新增自製件</button>
+        </div>
+        <div class="note" style="margin: 4px 0;">
+  <strong>注塑件成本邏輯（料+工+費）：</strong><br>
+  · <strong>材料</strong> = 重量(g) × 單價(VND/g) × (1 + 水口%/100) × (1 + 損耗%/100)<br>
+  · <strong>人工</strong> = (周期÷穴數÷3600) × 注塑工資率 (預設 80,000 VND/hr)<br>
+  · <strong>製費</strong> = (周期÷穴數÷3600) × 機台製費率 (≤200T:420k / 300/360T:740k / 550T:990k)<br>
+  · <strong>小計</strong> = (材料 + 人工 + 製費) × 用量
+</div>
+        <table class="bom-table">
+          <thead><tr>
+            <th style="width:80px;">料號</th><th>名稱</th>
+            <th style="width:70px;">機台</th><th style="width:50px;">周期s</th>
+            <th style="width:40px;">穴數</th>
+            <th style="width:50px;">重量g</th><th style="width:70px;">材料</th>
+            <th style="width:50px;">VND/g</th><th style="width:45px;">水口%</th>
+            <th style="width:45px;">損耗%</th>
+            <th style="width:40px;">用量</th><th style="width:90px;" class="num">小計</th>
+            <th style="width:30px;"></th>
+          </tr></thead>
+          <tbody id="bom-made-tbody"></tbody>
+        </table>
+        <div class="bom-subtotal"><span>自製件合計：</span><strong><span id="bom-made-total">0</span> VND/件</strong></div>
+
+        <div class="bom-section-title">
+          <h3>2. 外購件 (金屬/包材/3系列) — 採購價 × 1.03</h3>
+          <button class="bom-add-btn" onclick="addBomBuy()">+ 新增外購件</button>
+        </div>
+        <div class="note" style="margin: 4px 0;">外購件成本 = 採購單價 × (1 + 損耗率) × 用量。預設損耗率 3%。</div>
+        <table class="bom-table">
+          <thead><tr>
+            <th style="width:90px;">料號</th><th>名稱</th>
+            <th style="width:90px;">採購單價</th><th style="width:60px;">損耗%</th>
+            <th style="width:60px;">用量</th><th style="width:80px;" class="num">小計</th>
+            <th style="width:30px;"></th>
+          </tr></thead>
+          <tbody id="bom-buy-tbody"></tbody>
+        </table>
+        <div class="bom-subtotal"><span>外購件合計：</span><strong><span id="bom-buy-total">0</span> VND/件</strong></div>
+
+        <div class="bom-section-title">
+          <h3>3. 組裝/包裝工序</h3>
+          <button class="bom-add-btn" onclick="addBomOp()">+ 新增工序</button>
+        </div>
+        <div class="note" style="margin: 4px 0;">每個工序：工時(秒/件) × (人工率 + 製費率)。可選組裝/包裝/雷雕/印刷/簡易包裝。</div>
+        <table class="bom-table">
+          <thead><tr>
+            <th>工序名稱</th><th style="width:70px;">工時秒</th>
+            <th style="width:110px;">費率類別</th><th style="width:110px;">套用率/hr</th>
+            <th style="width:80px;" class="num">小計</th><th style="width:30px;"></th>
+          </tr></thead>
+          <tbody id="bom-op-tbody"></tbody>
+        </table>
+        <div class="bom-subtotal"><span>工序合計：</span><strong><span id="bom-op-total">0</span> VND/件</strong></div>
+
+        <h3>4. 模具/批量/良率/換模</h3>
+        <div class="grid-3">
+          <div class="input-group">
+            <label>良率 %</label>
+            <div class="input-suffix"><input type="number" id="b_yield" value="97" min="50" max="100" step="0.5"><span class="suffix">%</span></div>
+          </div>
+          <div class="input-group">
+            <label>訂單批量</label>
+            <input type="number" id="b_qty" value="5000" min="1">
+          </div>
+          <div class="input-group">
+            <label>換模時間 hr</label>
+            <div class="input-suffix"><input type="number" id="b_setup" value="3" min="0" step="0.5"><span class="suffix">hr</span></div>
+          </div>
+          <div class="input-group">
+            <label>換模套用機台</label>
+            <select id="b_setup_machine">
+              <option value="small" selected>≤200T</option>
+              <option value="mid">300/360T</option>
+              <option value="large">550T</option>
+              <option value="none">無</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>模具費總額 VND</label>
+            <input type="number" id="b_tool" value="0" min="0">
+          </div>
+          <div class="input-group">
+            <label>模具攤提總量</label>
+            <input type="number" id="b_tool_n" value="100000" min="1">
+          </div>
+        </div>
+
+      </div><!-- /bom panel -->
+
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>成本拆解</h2>
+        <div class="grid-3">
+          <div class="stat"><div class="label">材料</div><div class="value" id="r_mat">-</div><div class="sub" id="r_mat_sub">-</div></div>
+          <div class="stat"><div class="label">注塑機時</div><div class="value" id="r_inj">-</div><div class="sub" id="r_inj_sub">-</div></div>
+          <div class="stat"><div class="label">裝配/包裝</div><div class="value" id="r_asm">-</div><div class="sub" id="r_asm_sub">-</div></div>
+          <div class="stat"><div class="label">換模攤提</div><div class="value" id="r_setup">-</div><div class="sub" id="r_setup_sub">-</div></div>
+          <div class="stat"><div class="label">模治具攤提</div><div class="value" id="r_tool">-</div><div class="sub">/件</div></div>
+          <div class="stat accent"><div class="label">良率加成</div><div class="value" id="r_yield">-</div><div class="sub" id="r_yield_sub">-</div></div>
+        </div>
+      </div>
+
+      <div class="result-box" id="result_box">
+        <div class="big-label">建議報價 <span id="r_mode_label">(現行模式 + 20% 毛利)</span></div>
+        <div class="big-value"><span id="r_quote">-</span> <span style="font-size:18px; opacity:0.8;">VND</span></div>
+        <div class="breakdown">
+          <div class="breakdown-item"><div class="b-label">單件總成本</div><div><span id="r_total">-</span> VND</div></div>
+          <div class="breakdown-item"><div class="b-label">毛利金額</div><div><span id="r_profit">-</span> VND</div></div>
+          <div class="breakdown-item"><div class="b-label">單件約TWD</div><div><span id="r_twd">-</span> TWD</div></div>
+        </div>
+      </div>
+
+      <!-- Side-by-side compare -->
+      <div class="card" style="margin-top:12px;">
+        <h2>雙模式對比</h2>
+        <div class="compare-box" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="compare-item current" style="background: #fef5e7; border: 2px solid var(--orange);">
+            <div class="ctitle">現行模式 (BOM)</div>
+            <div class="cvalue" id="cmp_current" style="color: var(--orange);">-</div>
+            <div class="csub">沿用現行 80k/400k</div>
+          </div>
+          <div class="compare-item actual">
+            <div class="ctitle">實際模式 (2025真實)</div>
+            <div class="cvalue" id="cmp_actual">-</div>
+            <div class="csub">含50/50分攤 437k</div>
+          </div>
+          <div class="compare-item target">
+            <div class="ctitle">目標模式 (舊廠)</div>
+            <div class="cvalue" id="cmp_target">-</div>
+            <div class="csub">舊廠水準 360k</div>
+          </div>
+        </div>
+        <div class="compare-diff" id="cmp_diff" style="text-align:center;"></div>
+        <div class="note" style="margin-top:8px;">
+          <strong>建議策略</strong>：守住現行 → 用「現行模式」維持既有報價；揭露真實成本 → 用「實際模式」；爭取訂單 → 用「目標模式」
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <h2>當前套用費率</h2>
+        <div id="rate_display" style="font-size:13px;"></div>
+        <div id="cost_advisor" class="advisor-suggest"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TAB 2: AUDIT ============== -->
+<div class="panel" id="panel-audit">
+  <div class="summary-bar" id="audit_summary"></div>
+  <div class="card">
+    <h2>料號體檢 — 現行報價 vs 實際成本</h2>
+    <div class="filters">
+      <div><label>搜尋料號/品名</label><input type="text" id="f_search" placeholder="關鍵字..."></div>
+      <div><label>分類</label><select id="f_cat"><option value="">全部</option></select></div>
+      <div><label>風險等級</label><select id="f_risk">
+        <option value="">全部</option>
+        <option value="loss">虧損</option>
+        <option value="over30">嚴重溢價(>30%)</option>
+        <option value="over20">溢價20-30%</option>
+        <option value="normal">合理(-20~0%)</option>
+      </select></div>
+      <button class="btn ghost" onclick="resetAudit()">重置</button>
+    </div>
+    <div class="scroll-table">
+      <table id="audit_table">
+        <thead><tr>
+          <th>料號</th><th>品名</th><th>類別</th>
+          <th class="num">數量</th><th class="num">實際成本</th><th class="num">現行報價</th>
+          <th class="num">差異%</th><th class="num">建議報價</th><th>風險</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TAB 3: RATES (整合) ============== -->
+<div class="panel" id="panel-rates">
+
+  <div class="card">
+    <h2>三模式預設費率對照</h2>
+    <p class="note">頂部模式切換鈕會載入對應模式的預設值，下方任一欄位編輯後會即時連動 ① 計算器。
+      <br>·<strong style="color:var(--orange);">現行模式</strong>：注塑 80k+400k｜裝配 60k+80k (您廠內現行報價基礎)
+      <br>·<strong>實際模式</strong>：注塑 78k+437k｜裝配 58k+94.5k (2025 工資費用率表實際值)
+      <br>·<strong style="color:var(--teal);">目標模式</strong>：注塑 65k+360k｜裝配 50k+80k (舊廠水準)
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>A. 工資率 (VND/小時) — 各工序類別</h2>
+    <div class="rate-row header" style="grid-template-columns: 2fr 1.2fr 1.2fr;">
+      <div>工序類別</div><div>工資率 (依模式)</div><div>備註</div>
+    </div>
+    <div id="labor_rate_rows"></div>
+  </div>
+
+  <div class="card">
+    <h2>B. 製費率 (VND/小時)</h2>
+
+    <h3 style="margin-bottom:6px;">B-1. 注塑製費率 (依機台級距)</h3>
+    <div class="rate-row header" style="grid-template-columns: 1.5fr 1.4fr 1.2fr 1.5fr;">
+      <div>機台級距</div><div>涵蓋機型</div><div>製費率 (依模式)</div><div>備註</div>
+    </div>
+    <div id="oh_machine_rows"></div>
+
+    <h3 style="margin-top:14px; margin-bottom:6px;">B-2. 其他工序製費率</h3>
+    <div class="rate-row header" style="grid-template-columns: 2fr 1.2fr 1.2fr;">
+      <div>工序類別</div><div>製費率 (依模式)</div><div>備註</div>
+    </div>
+    <div id="oh_other_rows"></div>
+  </div>
+
+  <div class="card">
+    <h2>C. 工序合計率 (人工+製費) 預覽</h2>
+    <p class="note">這是計算器實際套用的 VND/hr。注塑類別會依機台級距顯示三組。</p>
+    <div id="sum_preview"></div>
+  </div>
+
+  <div class="card">
+    <h2>D. 全域參數</h2>
+    <div class="grid-3">
+      <div class="input-group">
+        <label>目標毛利率</label>
+        <div class="input-suffix"><input type="number" id="p_margin" value="20" min="0" max="80" step="1"><span class="suffix">%</span></div>
+        <div class="kicker">報價 = 成本 ÷ (1−毛利率)</div>
+      </div>
+      <div class="input-group">
+        <label>VND → TWD 匯率</label>
+        <input type="number" id="p_fx" value="780" min="1">
+        <div class="kicker">1 TWD = ? VND</div>
+      </div>
+      <div class="input-group">
+        <label>預設良率</label>
+        <div class="input-suffix"><input type="number" id="p_yield" value="97" min="50" max="100" step="0.5"><span class="suffix">%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TAB 4: MACHINES ============== -->
+<div class="panel" id="panel-machines">
+  <div class="card">
+    <h2>機隊組成 (29 台)</h2>
+    <div class="grid-4">
+      <div class="stat"><div class="label">總機台數</div><div class="value">29</div><div class="sub">注塑機</div></div>
+      <div class="stat"><div class="label">≤200噸 (主力)</div><div class="value">26</div><div class="sub">MA860/1200/1600/2000 + 直立</div></div>
+      <div class="stat"><div class="label">300/360噸</div><div class="value">2</div><div class="sub">MA3000 + MA3600</div></div>
+      <div class="stat accent"><div class="label">550噸</div><div class="value">1</div><div class="sub">VR550 P ES</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>機台分級費率 (依模式切換)</h2>
+    <p class="note">現行模式：BOM 採用 400k (各級距相同)；實際模式：2025 工資費用率表實際值 (已含 50/50 分攤)；目標模式：舊廠 360k 水準。可手動微調。</p>
+    <div class="machine-row header" style="grid-template-columns: 0.9fr 1.3fr 0.8fr 0.8fr 0.8fr 1.2fr;">
+      <div>級距</div><div>涵蓋機型</div><div>現行(BOM)</div><div>實際(2025)</div><div>目標(舊廠)</div><div>適用建議</div>
+    </div>
+    <div id="machine_rows"></div>
+    <div class="note" style="margin-top:8px;">
+      <strong>彈性報價</strong>：費率欄位可直接編輯，計算器會即時套用調整後的值。每組可獨立微調。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>機台明細 (按 (T/160)^0.6 規模法則估算 — 平均回算 437k = 2025實際)</h2>
+    <table>
+      <thead><tr><th>機型</th><th class="num">鎖模力</th><th class="num">數量</th><th>新分組歸屬</th><th class="num">個別費率</th><th class="num">目標費率</th></tr></thead>
+      <tbody>
+        <tr><td>MA860/260G</td><td class="num">86噸</td><td class="num">3</td><td><span class="tag tag-green">≤200噸組</span></td><td class="num">302,000</td><td class="num" style="color:var(--teal);">249,000</td></tr>
+        <tr><td>MA1200/370G</td><td class="num">120噸</td><td class="num">12</td><td><span class="tag tag-green">≤200噸組(主力)</span></td><td class="num">363,000</td><td class="num" style="color:var(--teal);">299,000</td></tr>
+        <tr><td>直立式注塑機</td><td class="num">~120噸</td><td class="num">2</td><td><span class="tag tag-green">≤200噸組</span></td><td class="num">363,000</td><td class="num" style="color:var(--teal);">299,000</td></tr>
+        <tr><td>MA1600/540G</td><td class="num">160噸</td><td class="num">8</td><td><span class="tag tag-green">≤200噸組(主力)</span></td><td class="num">437,000</td><td class="num" style="color:var(--teal);">360,000</td></tr>
+        <tr><td>MA2000/770G</td><td class="num">200噸</td><td class="num">1</td><td><span class="tag tag-green">≤200噸組</span></td><td class="num">498,000</td><td class="num" style="color:var(--teal);">410,000</td></tr>
+        <tr><td>MA3000/1800GⅡ</td><td class="num">300噸</td><td class="num">1</td><td><span class="tag tag-yellow">300/360噸組</span></td><td class="num">638,000</td><td class="num" style="color:var(--teal);">525,000</td></tr>
+        <tr><td>MA3600/2250GⅡ</td><td class="num">360噸</td><td class="num">1</td><td><span class="tag tag-yellow">300/360噸組</span></td><td class="num">708,000</td><td class="num" style="color:var(--teal);">585,000</td></tr>
+        <tr><td>VR 550 P ES</td><td class="num">550噸</td><td class="num">1</td><td><span class="tag tag-red">550噸組</span></td><td class="num">900,000</td><td class="num" style="color:var(--teal);">745,000</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:12px;">
+      <strong>組內加權平均</strong>：≤200噸組 (26台加權) ≈ 385k VND/hr ｜ 300/360噸組 (2台平均) ≈ 675k ｜ 550噸組 = 900k。<br>
+      整體 fleet 加權平均回算 ≈ 437k VND/hr (= 2025 工資費用率表實際值，已含 50/50 分攤)。
+    </p>
+  </div>
+</div>
+
+<!-- ============== TAB 5: SENSITIVITY ============== -->
+<div class="panel" id="panel-sens">
+
+  <div class="card">
+    <h2>📈 稼動率敏感度分析</h2>
+    <p class="note">2025 注塑投入工時 50,908 小時 / 29 台 = <strong>1,756 小時/台/年</strong>，相對單班 2000hr 為 <strong>87%</strong>，相對雙班 4000hr 僅 <strong>44%</strong>。提升稼動率是降低費率最有效的槓桿。</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>調整稼動率，看費率變化</h2>
+
+      <div class="input-group">
+        <label>目前每台年工時 (基準)</label>
+        <div class="input-suffix"><input type="number" id="s_base_hours" value="1756" min="500" max="6000" step="100"><span class="suffix">hr/年</span></div>
+      </div>
+
+      <div class="input-group">
+        <label>目前注塑率 (基準, 2025實際)</label>
+        <div class="input-suffix"><input type="number" id="s_base_rate" value="437000" min="100000" max="1500000" step="10000"><span class="suffix">VND/hr</span></div>
+      </div>
+
+      <div class="input-group">
+        <label>固定費用佔比 (折舊+租金+間接人員+部門費)</label>
+        <div class="input-suffix"><input type="range" id="s_fixed_pct" value="70" min="50" max="90" step="5"><span class="suffix"><span id="s_fixed_pct_val">70</span>%</span></div>
+        <div class="kicker">變動費用 (電力+耗材) = 100% − 固定費用</div>
+      </div>
+
+      <div class="input-group">
+        <label>模擬目標年工時/台</label>
+        <div class="input-suffix"><input type="range" id="s_target_hours" value="2500" min="1000" max="5000" step="100"><span class="suffix"><span id="s_target_hours_val">2500</span> hr</span></div>
+      </div>
+
+      <div class="note-warn">
+        <strong>說明</strong>：固定費用不會隨開機時間變化（折舊照折、薪水照付）。提高稼動率 = 把固定費用分攤到更多小時，每小時費率自然下降。
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>模擬結果</h2>
+        <div class="grid-2">
+          <div class="stat">
+            <div class="label">基準費率 (2025實際)</div>
+            <div class="value" id="sens_base">437,000</div>
+            <div class="sub" id="sens_base_sub">@ 1,756 hr/yr</div>
+          </div>
+          <div class="stat teal">
+            <div class="label">模擬後費率</div>
+            <div class="value" id="sens_new">-</div>
+            <div class="sub" id="sens_new_sub">-</div>
+          </div>
+        </div>
+        <div class="note-teal" id="sens_diff" style="margin-top:12px;"></div>
+        <div class="note" id="sens_breakdown" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>常見情境參考</h2>
+        <div id="sens_scenarios"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>費率敏感度曲線</h2>
+    <p class="note">下圖橫軸為年稼動工時 (1000~5000)，縱軸為對應費率。紅線是您目前位置。</p>
+    <div id="sens_curve"></div>
+  </div>
+</div>
+
+<!-- ============== TAB 6: LOGIC ============== -->
+<div class="panel" id="panel-logic">
+  <div class="card">
+    <h2>注塑成本計算邏輯</h2>
+
+    <h3>核心公式</h3>
+    <div class="formula">
+      <div><span class="var">每件機時(秒)</span> = 成型周期 ÷ 穴數</div>
+      <div><span class="var">每件注塑成本</span> = 每件機時 ÷ 3600 × 機台費率 ÷ 良率</div>
+    </div>
+
+    <h3>為什麼是「÷穴數」不是「×穴數」</h3>
+    <p>成型周期是機台跑「<strong>一模</strong>」需要的時間。一模出 N 顆零件 (穴數)，所以每顆分攤的機時是「<strong>成型周期 ÷ 穴數</strong>」。</p>
+
+    <table style="margin: 12px 0;">
+      <thead><tr><th>情境</th><th class="num">成型周期</th><th class="num">穴數</th><th class="num">每件機時</th><th>機台</th><th class="num">每件注塑成本</th></tr></thead>
+      <tbody>
+        <tr><td>1模1穴 (小件)</td><td class="num">23秒</td><td class="num">1</td><td class="num">23秒</td><td>小型 380k/hr</td><td class="num"><strong>2,428</strong></td></tr>
+        <tr><td>1模4穴 (小件)</td><td class="num">28秒</td><td class="num">4</td><td class="num">7秒</td><td>小型 380k/hr</td><td class="num"><strong style="color:var(--green);">739</strong></td></tr>
+        <tr><td>1模1穴 (大件)</td><td class="num">60秒</td><td class="num">1</td><td class="num">60秒</td><td>大型 800k/hr</td><td class="num"><strong style="color:var(--red);">13,333</strong></td></tr>
+      </tbody>
+    </table>
+
+    <h3>為什麼舊廠 360k 是合理且可獲利的</h3>
+    <table style="margin: 12px 0;">
+      <thead><tr><th>因素</th><th>新廠</th><th>舊廠</th><th>費率影響</th></tr></thead>
+      <tbody>
+        <tr><td>機隊組成</td><td>86T~550T 全幅，4 台大機拖累</td><td>120T~200T 聚焦黃金區</td><td class="num">-30k</td></tr>
+        <tr><td>稼動率</td><td>1,756 hr/台 (44%)</td><td>2,679 hr/台 (67%)</td><td class="num">-50k</td></tr>
+        <tr><td>間接部門</td><td>採購/生管/倉庫/品保 = 34%</td><td>估 15-20%</td><td class="num">-30k</td></tr>
+        <tr><td>排程/換模</td><td>441 料號頻繁切換</td><td>SKU 少、批量大</td><td class="num">-10k</td></tr>
+        <tr><td>合計</td><td>480k</td><td>360k</td><td class="num">-120k ✓</td></tr>
+      </tbody>
+    </table>
+
+    <h3>完整單件成本公式</h3>
+    <div class="formula">
+      <div><span class="var">單件成本</span> =</div>
+      <div>　 (材料 × (1+損耗率))</div>
+      <div>+ (成型周期/穴數/3600) × 注塑機台費率</div>
+      <div>+ (裝配秒數/3600) × 裝配費率</div>
+      <div>+ (換模時間 × 注塑機台費率) ÷ 訂單批量</div>
+      <div>+ (模治具費 ÷ 攤提總量)</div>
+      <div><span class="var">調整後成本</span> = 單件成本 ÷ 良率</div>
+      <div><span class="var">報價</span> = 調整後成本 ÷ (1 − 毛利率)</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const PARTS = [{"pn":"8SHB010047","name":"MPWDEX2-XTSP_SS磁铁垂直球头PRO版-越南彩盒包裝","cat":"其他","qty":1032,"actual":98371,"quote":120678,"diff_pct":-18.5},{"pn":"8SHB040031","name":"UH4DVM-SP_FSN 球窝版四爪冷气支架+UH4 简易拉伸夹-加长球头版-越南彩盒包装","cat":"其他","qty":15024,"actual":46955,"quote":64388,"diff_pct":-27.1},{"pn":"8SHB060030","name":"UHCUP2M-SP_塑胶版车用杯架-15球窝版+UH4简易拉伸夹-加长球头版-越南彩盒包装","cat":"其他","qty":1008,"actual":107418,"quote":135177,"diff_pct":-20.5},{"pn":"8SHB130161","name":"MAGWSM-SP1_SS一体式吸盘支架-越南版彩盒包装","cat":"其他","qty":20016,"actual":48563,"quote":57447,"diff_pct":-15.5},{"pn":"8SHB130184","name":"MAGDMSD_SS磁铁支架-紅底白字版-PA料-越南彩盒包裝","cat":"其他","qty":10680,"actual":47305,"quote":54873,"diff_pct":-13.8},{"pn":"8SHB130185","name":"MAGVM2RSD_SS冷气出风口磁铁支架-大铁片-说明书-越南彩盒包裝","cat":"其他","qty":4050,"actual":48025,"quote":56344,"diff_pct":-14.8},{"pn":"8SHB130187","name":"MAGVM2RSD_SS冷气出风口磁铁支架-大铁片-说明书-内含Walmart标签-越南彩盒包裝","cat":"其他","qty":2430,"actual":47868,"quote":56972,"diff_pct":-16.0},{"pn":"8SHB130188","name":"MAGDMSD_SS磁铁支架-紅底白字版-内含WALMART变数贴纸-越南彩盒包裝","cat":"其他","qty":10680,"actual":47477,"quote":59273,"diff_pct":-19.9},{"pn":"8SHB130193","name":"MP2WD-SP1_WSM4N吸盤支架+Magsafe Mount球头版-越南一般彩盒包装","cat":"其他","qty":3000,"actual":88381,"quote":99550,"diff_pct":-11.2},{"pn":"8SHB140007","name":"MP2CUP2M-SP_塑胶版车用杯架+MagSafe Mount球头版-越南彩盒包装","cat":"其他","qty":1008,"actual":143461,"quote":175290,"diff_pct":-18.2},{"pn":"8SHB150029","name":"MAGWDMSD_挡风玻璃版-SS磁铁支架与80mm杯垫-越南彩盒包裝","cat":"其他","qty":6200,"actual":67042,"quote":67010,"diff_pct":0.0},{"pn":"8SHB150030","name":"MAGWDMSD_挡风玻璃版-内含WALMART变数贴纸-越南彩盒包裝","cat":"其他","qty":6200,"actual":67247,"quote":86820,"diff_pct":-22.5},{"pn":"8SHB990007","name":"Ui3070-WM1_车载收音机面板框架装饰套件组-越南彩盒包装","cat":"其他","qty":1008,"actual":79153,"quote":114819,"diff_pct":-31.1},{"pn":"8SHD130018","name":"MMWSM-XCES0_MM磁铁头一体式支架-黄盒包装","cat":"其他","qty":1000,"actual":46296,"quote":56228,"diff_pct":-17.7},{"pn":"8SHV130009","name":"MMWSM-RP_MM磁铁头一体式支架-越南吸塑热压包装","cat":"其他","qty":10032,"actual":50736,"quote":55672,"diff_pct":-8.9},{"pn":"8SHV130011","name":"MMWSM-MX_MM磁铁头一体式支架-越南吸塑热压包装-墨西哥版","cat":"其他","qty":2016,"actual":54243,"quote":54813,"diff_pct":-1.0},{"pn":"8SHW990002","name":"CMAA2-6PKRP1线卡-彩卡吸塑热压越南包装","cat":"其他","qty":5088,"actual":16357,"quote":22119,"diff_pct":-26.1},{"pn":"8SHB130192","name":"MP2WD-XTSP_WSM4N吸盤支架+Magsafe Mount球头版-越南彩盒吸塑包装","cat":"其他","qty":4032,"actual":98851,"quote":123685,"diff_pct":-20.1},{"pn":"8SHW130001","name":"MMDSD-RP_SS-MAGDM-MINI支架-SD底座-彩卡吸塑热压越南包装","cat":"其他","qty":3024,"actual":44093,"quote":51361,"diff_pct":-14.2},{"pn":"8SHW130002","name":"MMDSD-RPMX1_SS-MAGDM-MINI支架-SD底座-彩卡吸塑热压越南包装","cat":"其他","qty":6624,"actual":41038,"quote":48998,"diff_pct":-16.2},{"pn":"8SHB130196","name":"MP2WDEX2-XTSP_WDEX V2连杆支架+MagSafe Mount 球头版-越南彩盒包裝","cat":"其他","qty":1010,"actual":121020,"quote":141896,"diff_pct":-14.7},{"pn":"8SHB990005","name":"UH4CDPDV-SP_SS-CD转动轴支架15转16球头版+UH4简易拉伸夹-越南彩盒包裝","cat":"其他","qty":5040,"actual":65951,"quote":87311,"diff_pct":-24.5},{"pn":"8SHB060033","name":"iUHW9_SS鹰眼夹具+单T两爪冷气出风口夾-越南彩盒包装","cat":"其他","qty":1010,"actual":67107,"quote":85048,"diff_pct":-21.1},{"pn":"8SHK130001","name":"MMV-RP_MICRO-MINI磁铁头冷气出风口支架-彩卡吸塑热压越南包装","cat":"其他","qty":3024,"actual":41356,"quote":41769,"diff_pct":-1.0},{"pn":"8SHK130002","name":"MMV-RPMX1_MICRO-MINI磁铁头冷气出风口支架-墨西哥版彩卡包装-越南版","cat":"其他","qty":3024,"actual":40683,"quote":46511,"diff_pct":-12.5},{"pn":"8SHB040032","name":"VP2M-SP_UH4简易拉伸夾球头版+VP2冷气出风口支架塑胶版-越南版彩盒包装","cat":"其他","qty":2016,"actual":62301,"quote":78233,"diff_pct":-20.4},{"pn":"8SHB060035","name":"UH4WSML-SP_越南彩盒吸塑包装","cat":"其他","qty":4032,"actual":50525,"quote":65330,"diff_pct":-22.7},{"pn":"8SHB100018","name":"UH4WDEX2-SP_SS-WDEX V2连杆支架配UH4简易拉伸夹-越南彩盒包裝","cat":"其他","qty":5504,"actual":88346,"quote":106339,"diff_pct":-16.9},{"pn":"8SHB060036","name":"IHW10-HL1_缩小版新版冷气支架-含防盗贴-越南彩盒包装","cat":"其他","qty":6592,"actual":65852,"quote":94184,"diff_pct":-30.1},{"pn":"8SHD130019","name":"MMWSM-2PKXCES0_MM磁铁头一体式支架双倍版-黄盒包装","cat":"其他","qty":2500,"actual":84230,"quote":103467,"diff_pct":-18.6},{"pn":"8SHD130029","name":"MP2FM-XCES0_MagSafe Mount 单T版配3M1600TG-越南黄盒包装","cat":"其他","qty":1100,"actual":58957,"quote":64342,"diff_pct":-8.4},{"pn":"8SHB130206","name":"MAGDV-SP1_SS冷气出风口磁铁支架+SS螺母底座-越南彩盒包装","cat":"其他","qty":20300,"actual":47535,"quote":58993,"diff_pct":-19.4},{"pn":"8SHB130211","name":"MAGDM2_半翼箱封PE膜后绑打包带-越南缩小版彩盒包装","cat":"其他","qty":5775,"actual":38988,"quote":43935,"diff_pct":-11.3},{"pn":"8SHB130212","name":"MAGFM-圆盘-越南彩盒包装-美国","cat":"其他","qty":1000,"actual":32751,"quote":37332,"diff_pct":-12.3},{"pn":"8SHB130214","name":"MBM2SM_脚踏车磁铁支架-越南彩盒包裝","cat":"其他","qty":1536,"actual":93741,"quote":105878,"diff_pct":-11.5},{"pn":"8SHD130031","name":"MAGFM-2PXCES0_MAGFM-3M1600TG支架双倍版-越南黄盒包装","cat":"其他","qty":1000,"actual":50373,"quote":64448,"diff_pct":-21.8},{"pn":"8SHB130215","name":"MAGFMI_SS磁铁支架-紅底白字款ABS料-越南縮小版彩盒包裝-国际版","cat":"其他","qty":1000,"actual":35676,"quote":37141,"diff_pct":-3.9},{"pn":"8SHB130217","name":"MP2DVM-SP1_MagSafe Mount单T版+星型底座支架+两爪冷气出风口夾-越南彩盒包装","cat":"其他","qty":23360,"actual":73474,"quote":87773,"diff_pct":-16.3},{"pn":"8SHB060039","name":"PSMTGHD-2PVA1_SS轨道式固定式模块+填充垫片_越南彩盒包装","cat":"其他","qty":1008,"actual":61328,"quote":69666,"diff_pct":-12.0},{"pn":"8SHD010003","name":"MXWDL-XCES0_N50磁铁-铝条包胶支架_越南黃盒包裝","cat":"其他","qty":1020,"actual":56487,"quote":69543,"diff_pct":-18.8},{"pn":"8SHD130032","name":"MXDM-XCES0_N50磁铁-球头支架_越南黃盒包裝","cat":"其他","qty":3100,"actual":37132,"quote":42401,"diff_pct":-12.4},{"pn":"8SHD130033","name":"MXDM-2PXCES0_N50磁铁-球头支架双倍版_越南黃盒包裝","cat":"其他","qty":2080,"actual":65091,"quote":74350,"diff_pct":-12.5},{"pn":"8SHD130034","name":"MXWDL-2PXCES0_N50磁铁-铝条包胶支架双倍版_越南黃盒包裝","cat":"其他","qty":1022,"actual":111060,"quote":133454,"diff_pct":-16.8},{"pn":"8SHB130219","name":"MP2WDHD-VA_WDEXHD吸盘转轴版+MP2T-HEAD_越南彩盒包裝","cat":"其他","qty":2016,"actual":147677,"quote":152073,"diff_pct":-2.9},{"pn":"8SHB130221","name":"MPMSWDV_WSM4N支架+MPMS单T版配球头+冷气出风口夾-越南彩盒包装","cat":"其他","qty":1020,"actual":101724,"quote":125814,"diff_pct":-19.1},{"pn":"8SHB010058","name":"IHW10-SP1縮小版新版冷氣支架-半翼箱版-越南彩盒包装","cat":"其他","qty":50400,"actual":55849,"quote":92732,"diff_pct":-39.8},{"pn":"8SHB130223","name":"MPMSWDV-SP_WSM4N支架+MPMS单T版配球头+冷气出风口夾-越南彩盒包装","cat":"其他","qty":5762,"actual":103168,"quote":124843,"diff_pct":-17.4},{"pn":"8SHB130224","name":"MPMSODVM-SP_MPMS-球头版+SS支杆-配四爪冷气支架-越南彩盒包裝","cat":"其他","qty":5040,"actual":98379,"quote":121007,"diff_pct":-18.7},{"pn":"8SHB060040","name":"GHVWD-SP_调式重力夹具+一体式支架+单T两爪冷气出风口夹-越南版彩盒包装","cat":"其他","qty":5040,"actual":69412,"quote":85367,"diff_pct":-18.7},{"pn":"8SHB130225","name":"MPLTMSPCH2-SP1_SS-圆形磁铁贴片+新定位卡-越南彩盒包裝","cat":"其他","qty":6000,"actual":33555,"quote":37504,"diff_pct":-10.5},{"pn":"8SHB130226","name":"MEMSD-SP_Elite MagSafe儀表支架+磁铁贴片+定位卡-越南彩盒包装栈板款","cat":"其他","qty":3782,"actual":117495,"quote":149010,"diff_pct":-21.1},{"pn":"8SHW990003","name":"CMAA2R-6PKRP线卡-彩卡吸塑热压越南包装","cat":"其他","qty":1282,"actual":16044,"quote":18308,"diff_pct":-12.4},{"pn":"8PPB060055","name":"BH-07 可調式重力手機架","cat":"其他","qty":2000,"actual":47528,"quote":56088,"diff_pct":-15.3},{"pn":"8SHB010059","name":"IHW10缩小版新版冷气支架-半翼箱版-越南彩盒包装","cat":"其他","qty":25200,"actual":63294,"quote":90444,"diff_pct":-30.0},{"pn":"8SHB060042","name":"BMG1WDHD-VA_WDEXHD吸盘转轴版+BMG1-越南彩盒包装","cat":"其他","qty":1200,"actual":162342,"quote":164876,"diff_pct":-1.5},{"pn":"8SHB060041","name":"GHVWD_调式重力夹具+一体式支架+单T兩爪冷气出风口夾-越南版彩盒包装8","cat":"其他","qty":6000,"actual":70410,"quote":88150,"diff_pct":-20.1},{"pn":"8SHB110023","name":"BMG1-SP_脚踏车夹具支架+夹具含配件包_越南彩盒包装","cat":"其他","qty":528,"actual":83310,"quote":102931,"diff_pct":-19.1},{"pn":"8SHB130227","name":"MEMS2D-AP2_苹果MagSafe Elit仪表板支架-金属版-越南彩盒包装","cat":"其他","qty":2000,"actual":116093,"quote":125502,"diff_pct":-7.5},{"pn":"8SHB010061","name":"MAGTHD2I_SS鹰眼支架PVC铝管+磁铁头+铁片-越南縮小版彩盒包裝-国际版","cat":"其他","qty":1008,"actual":82527,"quote":102951,"diff_pct":-19.8},{"pn":"8SHB130229","name":"SMS1ODVR-1_SMS1磁铁头配RM可翻转冷气支架-越南彩盒包装","cat":"其他","qty":20016,"actual":102738,"quote":119947,"diff_pct":-14.3},{"pn":"8SHB150033","name":"BMG1WD2HD-VA_WDEXHD 吸盘球头版+BMG1+金属杆_越南彩盒包装","cat":"其他","qty":1504,"actual":231739,"quote":231659,"diff_pct":0.0},{"pn":"8SHA990002","name":"MP2AMPSPC-UB_蜂巢包装100套","cat":"其他","qty":1000,"actual":57044,"quote":63654,"diff_pct":-10.4},{"pn":"8SHB010062","name":"MAGWSM2_SS一体式吸盘支架_越南縮小版彩盒包装","cat":"其他","qty":5100,"actual":50764,"quote":57210,"diff_pct":-11.3},{"pn":"8SHB130230","name":"MEMSV-SP_Elite MagSafe冷气支架-越南彩盒包装","cat":"其他","qty":1020,"actual":94019,"quote":128380,"diff_pct":-26.8},{"pn":"8SHB150034","name":"MP2WD2HD-VA_吸盘球头版+金属连杆+MP2-20.7HEAD_越南彩盒包裝","cat":"其他","qty":1008,"actual":225013,"quote":214912,"diff_pct":4.7},{"pn":"8SHD010004","name":"SMS2VWDA-2PXC0_SMS2磁铁头配WDA固定杆灌胶吸盘支架_越南黃盒包裝","cat":"其他","qty":3006,"actual":168912,"quote":224193,"diff_pct":-24.7},{"pn":"8SHB010060","name":"MAGWSM2I_SS一体式吸盘支架_越南縮小版彩盒包装-国际版","cat":"其他","qty":3000,"actual":48532,"quote":58332,"diff_pct":-16.8},{"pn":"8SHB010063","name":"SMS2WD2-SP_WSM3支架+SMS2磁铁头_越南彩盒包装","cat":"其他","qty":5000,"actual":90491,"quote":106617,"diff_pct":-15.1},{"pn":"8SHB130231","name":"SMS2DV-SP_SMS2磁铁头+BSB15BRT球窝底座_越南彩盒包裝","cat":"其他","qty":4000,"actual":81115,"quote":91334,"diff_pct":-11.2},{"pn":"8SHB010064","name":"SMS2WD2-SP1_WSM3支架+SMS2磁铁头_越南彩盒包装","cat":"其他","qty":9520,"actual":89853,"quote":105817,"diff_pct":-15.1},{"pn":"8SHB130232","name":"SMS2DV-SP1_SMS2磁铁头+BSB15BRT球窝底座_越南彩盒包装","cat":"其他","qty":10560,"actual":81263,"quote":92721,"diff_pct":-12.4},{"pn":"8SHB130233","name":"MPMSWDV-HL1_WSM4N支架+MPMS单T配球头+冷气支架(含防盗标)-越南彩盒包装","cat":"其他","qty":1782,"actual":97888,"quote":126499,"diff_pct":-22.6},{"pn":"8SHB130234","name":"MPLTMSPCH2-HL1_SS-圆形磁铁贴片+新定位卡(含防盗标)-越南彩盒包装","cat":"其他","qty":2100,"actual":29485,"quote":37175,"diff_pct":-20.7},{"pn":"8SHB130236","name":"SMS1CD_SS CD夹+SS 15mm新螺母_越南彩盒包裝","cat":"其他","qty":1012,"actual":95063,"quote":101221,"diff_pct":-6.1},{"pn":"8PPB990067","name":"AM-08 CD槽底座","cat":"其他","qty":500,"actual":32105,"quote":37163,"diff_pct":-13.6},{"pn":"8SHB010065","name":"SMS2WDA-SP_SMS2球头版磁铁头配WDA支架_越南彩盒包装","cat":"其他","qty":1880,"actual":103727,"quote":119317,"diff_pct":-13.1},{"pn":"8SHB130235","name":"SMS2ODVR-SP_SMS2球头版磁铁头配RM可翻转冷气支架_越南彩盒包裝","cat":"其他","qty":7536,"actual":102901,"quote":116177,"diff_pct":-11.4},{"pn":"8HSD140001","name":"VN-FD2507MR-FL-DM-90826 内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1540,"actual":68897,"quote":89610,"diff_pct":-23.1},{"pn":"8HSD140002","name":"VN-FD2507MR-FR-DM-90825 内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":510,"actual":68377,"quote":89852,"diff_pct":-23.9},{"pn":"8HSD140003","name":"VN-FD3505A-TG-DM-79606 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1500,"actual":55798,"quote":64359,"diff_pct":-13.3},{"pn":"8HSD140004","name":"VN-GM3545A-RL-DM-80120 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":74837,"quote":60647,"diff_pct":23.4},{"pn":"8HSD140005","name":"VN-GM2548A-FL-DM-A-80374 内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1500,"actual":99802,"quote":108798,"diff_pct":-8.3},{"pn":"8HSD140006","name":"VN-GM2548A-FR-DM-A-80375 内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":3390,"actual":96264,"quote":108991,"diff_pct":-11.7},{"pn":"8HSD140007","name":"VN-GM3545A-FL-DM-80574 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":2170,"actual":68422,"quote":58620,"diff_pct":16.7},{"pn":"8HSD140008","name":"VN-GM3545A-FRK-DM-80119 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":68813,"quote":56741,"diff_pct":21.3},{"pn":"8HSD140009","name":"VN-GM3545A-RR-DM-80575 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":73901,"quote":60385,"diff_pct":22.4},{"pn":"8HSD140011","name":"VN-GM3523A-FRK-DM-80577 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1110,"actual":57569,"quote":57991,"diff_pct":-0.7},{"pn":"8HSD140013","name":"VN-GM3523A-RL-DM-80579 外门把-黄色包装(越南)","cat":"VN客戶專屬","qty":1380,"actual":61551,"quote":63693,"diff_pct":-3.4},{"pn":"8HSD140014","name":"VN-GM3545M-FRK-DM-80545 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":5730,"actual":125340,"quote":156997,"diff_pct":-20.2},{"pn":"8HSD140015","name":"VN-GM3523A-RR-DM-80578 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":2520,"actual":63001,"quote":63692,"diff_pct":-1.1},{"pn":"8HSD140016","name":"VN-GM3545M-RL-DM-80105 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":6270,"actual":128953,"quote":168728,"diff_pct":-23.6},{"pn":"8HSD140017","name":"VN-TY3246A-FR-DM-91318 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":8620,"actual":50699,"quote":52665,"diff_pct":-3.7},{"pn":"8HSD140018","name":"VN-TY3246A-FL-DM-91319 外门把-黄色包装(越南)","cat":"VN客戶專屬","qty":1260,"actual":49356,"quote":52665,"diff_pct":-6.3},{"pn":"8HSD140019","name":"VN-TY3246MA-FL-DM-768MX 外门把--黄盒包装(越南)","cat":"VN客戶專屬","qty":3060,"actual":70512,"quote":84195,"diff_pct":-16.3},{"pn":"8HSD140020","name":"VN-TY3246MA-FR-DM-769MX 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":2880,"actual":71411,"quote":84195,"diff_pct":-15.2},{"pn":"8HSD140024","name":"VN-GM3545P-RR-80572 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":510,"actual":87039,"quote":122370,"diff_pct":-28.9},{"pn":"8HSD140025","name":"VN-GM3545P-RL-80573 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":510,"actual":86376,"quote":124160,"diff_pct":-30.4},{"pn":"8HSD140026","name":"VN-GM3545P-FRK-80115 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":82304,"quote":117320,"diff_pct":-29.8},{"pn":"8HSD140027","name":"VN-GM3545P-FL-DM-80117 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":2910,"actual":81400,"quote":120300,"diff_pct":-32.3},{"pn":"8HSD140028","name":"VN-FD2929M-FL-DM-81702内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":3260,"actual":59014,"quote":65761,"diff_pct":-10.3},{"pn":"8HSD140029","name":"VN-FD2929M-FR-DM-81701内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":530,"actual":59057,"quote":65400,"diff_pct":-9.7},{"pn":"8HSD140030","name":"VN-FD2929M-RR-81703内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":510,"actual":60264,"quote":67051,"diff_pct":-10.1},{"pn":"8HSD140031","name":"VN-FD2929M-RL-81704内门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":510,"actual":67409,"quote":64182,"diff_pct":5.0},{"pn":"8HSG140001","name":"VN-GM2548A-FL-DM1-A-80374CD 内门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":3240,"actual":102660,"quote":114605,"diff_pct":-10.4},{"pn":"8HSG140002","name":"VN-GM3523A-FL-DM1-77261 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":16780,"actual":60658,"quote":63872,"diff_pct":-5.0},{"pn":"8HSG140003","name":"VN-GM3523A-FR-DM1-77262 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":3450,"actual":59203,"quote":64221,"diff_pct":-7.8},{"pn":"8HSG140004","name":"VN-TY3246S-FL-DM1-79344CD 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":510,"actual":60872,"quote":57146,"diff_pct":6.5},{"pn":"8HSG140005","name":"VN-TY3246MA-FL-DM1-768MXCD 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":2070,"actual":73132,"quote":87105,"diff_pct":-16.0},{"pn":"8HSG140006","name":"VN-GM3523A-FL-DM3-BK735-5172 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":2610,"actual":61526,"quote":65832,"diff_pct":-6.5},{"pn":"8HSG140007","name":"VN-GM3523A-FR-DM3-BK735-5173 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":58969,"quote":64221,"diff_pct":-8.2},{"pn":"8HSH140001","name":"VN-FD3505A-TG-DM1-79606CD 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":2099,"actual":59650,"quote":66742,"diff_pct":-10.6},{"pn":"8HSH140002","name":"VN-GM3545M-FL-DM1-80546CD 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":9690,"actual":130102,"quote":170442,"diff_pct":-23.7},{"pn":"8HSH140003","name":"VN-GM3523A-TG1-DM1-77488CD 门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":5290,"actual":69686,"quote":75369,"diff_pct":-7.5},{"pn":"8HSH140006","name":"VN-FD2929M-FL-DM1-81702CD 内门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":30,"actual":93267,"quote":69648,"diff_pct":33.9},{"pn":"8HSH140007","name":"74981窗戶扣件GMB524(121A-GMB524A1)-吸塑彩卡包装(越南)","cat":"成品(含包裝)","qty":10,"actual":14734,"quote":16322,"diff_pct":-9.7},{"pn":"8HSH140008","name":"VN-FD2929M-FL-DM2-BK820-0254-1 内门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":1010,"actual":64344,"quote":70406,"diff_pct":-8.6},{"pn":"8HSH990001","name":"VN-GM3545M-FRK-DM1-80545CD外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":4780,"actual":129285,"quote":161252,"diff_pct":-19.8},{"pn":"8SHB130238","name":"MXMSWD2HD-VA SS金属连杆+MXMS 磁铁头-20mm球头版-越南彩盒包裝","cat":"其他","qty":1008,"actual":220853,"quote":243179,"diff_pct":-9.2},{"pn":"8SHB130239","name":"MPLTMSPCH2-2PK_SS-圆形磁铁贴片双倍版+新定位卡-越南彩盒包装","cat":"其他","qty":1056,"actual":45501,"quote":55973,"diff_pct":-18.7},{"pn":"8HSA990001","name":"VN-UNB9296-9-296 喷瓶-彩卡PE袋包装(越南)","cat":"成品(含包裝)","qty":9964,"actual":12986,"quote":16024,"diff_pct":-19.0},{"pn":"8HSD140010","name":"VN-GM3523A-TG1-DM_77488 门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1830,"actual":69844,"quote":74387,"diff_pct":-6.1},{"pn":"8HSD140012","name":"VN-GM3545M-FL-DM-80546 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":5580,"actual":124332,"quote":164868,"diff_pct":-24.6},{"pn":"8HSD140021","name":"VN-GM3545M-RR-DM-80547 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":2310,"actual":129751,"quote":166939,"diff_pct":-22.3},{"pn":"8HSH140004","name":"VN-GM3523A-BZ-DM3-BK735-3798 外门把-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":1000,"actual":22064,"quote":25942,"diff_pct":-14.9},{"pn":"8HSH140005","name":"VN-GM3523A-BZ-DM1-76106 底座-吸塑彩卡包装(越南)","cat":"VN客戶專屬","qty":7830,"actual":22341,"quote":25932,"diff_pct":-13.8},{"pn":"8SHB090001","name":"SAU65-MX3 SS改装喇叭转接座_越南彩盒包装","cat":"其他","qty":1000,"actual":37582,"quote":39728,"diff_pct":-5.4},{"pn":"8SHB130237","name":"MAGWSM2-HL1_一体式吸盘支架-缩小版越南彩盒包装含防盗贴","cat":"其他","qty":2040,"actual":52481,"quote":58277,"diff_pct":-9.9},{"pn":"8HSD140023","name":"VN-TY3246S-FL-DM-79344 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1530,"actual":52473,"quote":54096,"diff_pct":-3.0},{"pn":"8HSD140032","name":"HU-FD2929M-FL内门把-黄盒包装(越南)","cat":"成品(含包裝)","qty":300,"actual":61493,"quote":62979,"diff_pct":-2.4},{"pn":"8HSD140033","name":"HU-FD2929M-RR-内门把-黄盒包装(越南)","cat":"成品(含包裝)","qty":450,"actual":55791,"quote":64269,"diff_pct":-13.2},{"pn":"8HSD140034","name":"HU-FD2929M-RL-内门把-黄盒包装(越南)","cat":"成品(含包裝)","qty":300,"actual":60032,"quote":61401,"diff_pct":-2.2},{"pn":"8HSD140035","name":"HU-FD2929M-FR-内门把-黄盒包装(越南)","cat":"成品(含包裝)","qty":300,"actual":62168,"quote":62618,"diff_pct":-0.7},{"pn":"8HSD140036","name":"VN-CP902404-B-DM-902-404 螺丝塞子-汽车配件-黄盒包装(越南)","cat":"成品(含包裝)","qty":4000,"actual":8157,"quote":12670,"diff_pct":-35.6},{"pn":"8SHB010066","name":"SMS2VWDA-SP_SMS2磁铁头配WDA支架+SS单T两爪冷气出风口夹_越南彩盒包装","cat":"其他","qty":8000,"actual":113019,"quote":142388,"diff_pct":-20.6},{"pn":"8SHB060043","name":"VWDSM2-HL1_内含防盗标签-越南彩盒包装","cat":"其他","qty":3240,"actual":56776,"quote":71395,"diff_pct":-20.5},{"pn":"8SHB130240","name":"MPLTMSPCH-2PK_SS圆环磁铁贴片+圆形磁铁贴片-不帶定向-越南彩盒包裝","cat":"其他","qty":3300,"actual":48214,"quote":56182,"diff_pct":-14.2},{"pn":"8SHN150002","name":"DMDHD-BP0_94圆盘-彩印PE袋蜂巢包裝500个","cat":"其他","qty":2000,"actual":11788,"quote":16159,"diff_pct":-27.0},{"pn":"8HSD140022","name":"VN-TY3246S-FR-DM-79345 外门把-黄盒包装(越南)","cat":"VN客戶專屬","qty":1020,"actual":53577,"quote":53621,"diff_pct":-0.1},{"pn":"8HSH140009","name":"VN-CP14057-D-DM-14057支架配件_吸塑彩卡包装(越南)","cat":"成品(含包裝)","qty":28090,"actual":7937,"quote":14189,"diff_pct":-44.1},{"pn":"8ELB130001","name":"ELECOM P-DSMMWBK-X9双磁铁头支架-黑色-越南彩盒包裝","cat":"其他","qty":2142,"actual":63031,"quote":64314,"diff_pct":-2.0},{"pn":"8ELB130002","name":"ELECOM P-DSMMWWH-X9双磁铁头支架-白色-越南彩盒包裝","cat":"其他","qty":1442,"actual":63191,"quote":64996,"diff_pct":-2.8},{"pn":"8ELB130003","name":"ELECOM P-DSMMWPN-X9双磁铁头支架-粉紅色-越南彩盒包裝","cat":"其他","qty":994,"actual":63438,"quote":64996,"diff_pct":-2.4},{"pn":"8SHB010041","name":"VWDSM2-SP_一体式吸盘支架+简易三爪孔拉伸夹+冷气出风口夾-越南彩盒包装","cat":"其他","qty":2592,"actual":54963,"quote":69689,"diff_pct":-21.1},{"pn":"8SHD130025","name":"MAGWSM-2PXCES0_MM磁铁头一体式支架双倍版-越南黄盒包装","cat":"其他","qty":1050,"actual":86367,"quote":105088,"diff_pct":-17.8},{"pn":"S6CR000016","name":"重力夹具-无LOGO-蜂巢包裝250个","cat":"其他","qty":2000,"actual":19519,"quote":25509,"diff_pct":-23.5},{"pn":"S6SH000101","name":"WSM4N_吸盘支架-越南蜂巢包装200个","cat":"其他","qty":6200,"actual":24859,"quote":47574,"diff_pct":-47.7},{"pn":"S6SH000076","name":"SS单T两爪冷气出风口夾-越南爱科思达标签-蜂巢包裝500个","cat":"其他","qty":5110,"actual":7280,"quote":9913,"diff_pct":-26.6},{"pn":"S6SH000104","name":"SS-WSM5吸盘支架-含15mm新螺母-越南蜂巢包装160个","cat":"其他","qty":5061,"actual":26053,"quote":31223,"diff_pct":-16.6},{"pn":"S6SH000105","name":"WSM5吸盘支架-不含螺母-越南爱科思达标签-蜂巢包装160个","cat":"其他","qty":8096,"actual":24336,"quote":29555,"diff_pct":-17.7},{"pn":"S6SH000107","name":"266VNTA-RDB单T两爪冷气出风口夾-蜂巢包裝500个","cat":"其他","qty":30020,"actual":7667,"quote":9913,"diff_pct":-22.7},{"pn":"S6SH000109","name":"266SMS2WDA-UB_SMS2磁铁头配WDA固定杆灌胶吸盘支架-越南蜂巢包装56个","cat":"其他","qty":30324,"actual":65529,"quote":84267,"diff_pct":-22.2},{"pn":"S6SH000096","name":"MPQWD 支架(含球头)+PE低粘保护膜-越南爱科思达标签-蜂巢包装100个","cat":"其他","qty":3505,"actual":25011,"quote":37258,"diff_pct":-32.9},{"pn":"S6SH000110","name":"266MPLTMSPCH2-UB SS-圆环磁铁贴片 越南简易包装","cat":"其他","qty":12200,"actual":17183,"quote":19269,"diff_pct":-10.8},{"pn":"S6SH000075","name":"WSM4N 吸盘支架-爱科思达标签-蜂巢包装200个","cat":"其他","qty":8058,"actual":25657,"quote":35866,"diff_pct":-28.5},{"pn":"S6SH000106","name":"BSB15OVL球窩底座配15mm单T弯形卡扣球头-爱科思达标签-蜂巢包装500个","cat":"其他","qty":1505,"actual":8807,"quote":17197,"diff_pct":-48.8},{"pn":"S6SH000090","name":"MPQWD 支架+球头-爱科思达标签-蜂巢包装100个","cat":"其他","qty":3019,"actual":25663,"quote":50709,"diff_pct":-49.4},{"pn":"S6SH000093","name":"单T卡扣星型底座支架-越南爱科思达标签-蜂巢包装500个","cat":"其他","qty":3505,"actual":7155,"quote":11979,"diff_pct":-40.3},{"pn":"S6SH000111","name":"SCOSCHE-MPLTMSHD-BP0-越南蜂巢包装","cat":"其他","qty":90,"actual":25413,"quote":28625,"diff_pct":-11.2},{"pn":"S6SH000112","name":"SS-高端车载杯架_越南爱科思达_蜂巢包装40个","cat":"其他","qty":502,"actual":189712,"quote":168583,"diff_pct":12.5},{"pn":"S6SH000113","name":"SCOSCHE MPLTMSPCH2-BP0 圆环磁铁贴片+多机型定位卡-越南蜂巢包装","cat":"其他","qty":1006,"actual":24840,"quote":27402,"diff_pct":-9.3},{"pn":"S6SH000114","name":"266MPLTMSPCH5-UB超薄磁铁环+定位片_越南版-蜂巢包装","cat":"其他","qty":9000,"actual":18694,"quote":18117,"diff_pct":3.2},{"pn":"S6SH000115","name":"SCOSCHE_UH2P-HEAD-UB-SS鹰眼夹具-越南蜂巢包裝","cat":"其他","qty":500,"actual":25674,"quote":38719,"diff_pct":-33.7},{"pn":"6MT0100403","name":"一体式吸盘支架-配SCOSCHE磁铁球头-加长内芯黑色灌胶吸盘有肋-灌胶保护膜加字-SCOSCHE-专用","cat":"其他","qty":5100,"actual":30300,"quote":37064,"diff_pct":-18.2},{"pn":"6MT0100925","name":"SS新吸盘支架-110mm铝管-转动头(360度)","cat":"其他","qty":30288,"actual":20191,"quote":31940,"diff_pct":-36.8},{"pn":"6MT0100967","name":"SS-WDEX V2连杆支架-TPU版","cat":"其他","qty":5470,"actual":41724,"quote":62622,"diff_pct":-33.4},{"pn":"6MT0100980","name":"WSM4N 吸盘支架","cat":"其他","qty":9541,"actual":23715,"quote":44828,"diff_pct":-47.1},{"pn":"6MT0100983","name":"WSM4N吸盤支架+Magsafe Mount球头版","cat":"其他","qty":7032,"actual":63935,"quote":90812,"diff_pct":-29.6},{"pn":"6MT0200028","name":"SS 80mm杯垫-φ80-黑色-带低黏膜","cat":"其他","qty":50250,"actual":5213,"quote":6522,"diff_pct":-20.1},{"pn":"6MT0400027","name":"SS-MAGVM-冷气出风口-黑色","cat":"其他","qty":4050,"actual":23243,"quote":29152,"diff_pct":-20.3},{"pn":"6MT0400089","name":"SS单T兩爪冷气出风口夾","cat":"其他","qty":75380,"actual":5847,"quote":8226,"diff_pct":-28.9},{"pn":"6MT0400113","name":"SS-FSN 球窝版四爪冷气支架","cat":"其他","qty":15024,"actual":13077,"quote":16686,"diff_pct":-21.6},{"pn":"6MT0400122","name":"SS_FSN 球窝版四爪冷气支架+UH4 简易拉伸夹-加长球头版","cat":"其他","qty":15024,"actual":28635,"quote":39246,"diff_pct":-27.0},{"pn":"6MT0600177","name":"SS鹰眼夹具-黑色","cat":"其他","qty":30288,"actual":18390,"quote":29675,"diff_pct":-38.0},{"pn":"6MT0600556","name":"UH4 简易拉伸夹球头版-上盖印刷SCOSCHE LOGO","cat":"其他","qty":1950,"actual":13826,"quote":21937,"diff_pct":-37.0},{"pn":"6MT0600562","name":"UH4 简易拉伸夹-加长球头版-上盖印刷SCOSCHE LOGO","cat":"其他","qty":5446,"actual":14990,"quote":21141,"diff_pct":-29.1},{"pn":"6MT1300006","name":"SS磁铁支架-MAGMOUNT-LOW-PRO-3M双面胶3M1600TG-7-14版-黑色","cat":"其他","qty":12775,"actual":15923,"quote":20561,"diff_pct":-22.6},{"pn":"6MT1300023","name":"SS磁铁支架-WSuction-CUP-磁铁D头-110PVC铝条包胶","cat":"其他","qty":7520,"actual":30557,"quote":44036,"diff_pct":-30.6},{"pn":"6MT1300094","name":"MM磁铁头一体式支架","cat":"其他","qty":2016,"actual":32252,"quote":35677,"diff_pct":-9.6},{"pn":"6MT1400053","name":"SS-塑胶版车用杯架-15球窝版","cat":"其他","qty":1008,"actual":69440,"quote":92273,"diff_pct":-24.7},{"pn":"6MT0200255","name":"SS-MAGDM-MINI支架-(3M胶5925)","cat":"其他","qty":2924,"actual":17213,"quote":20805,"diff_pct":-17.3},{"pn":"6MT1300012","name":"MAGFM-3M1600TG版-黑色","cat":"其他","qty":4960,"actual":13261,"quote":17106,"diff_pct":-22.5},{"pn":"6MT9900110","name":"SS-CD转动轴支架15转16球头版","cat":"其他","qty":5004,"actual":21150,"quote":31986,"diff_pct":-33.9},{"pn":"6MT0100968","name":"一体式吸盘支架底座+螺母-加长内芯黑色灌胶吸盘有肋+卡扣式球头","cat":"其他","qty":10832,"actual":18448,"quote":24404,"diff_pct":-24.4},{"pn":"6MT0400090","name":"MICRO/MINI磁铁头冷气出风口支架","cat":"其他","qty":3024,"actual":20211,"quote":22549,"diff_pct":-10.4},{"pn":"6MT0400110","name":"SS-FSN2 球窝版四爪冷气支架","cat":"其他","qty":3660,"actual":14088,"quote":19804,"diff_pct":-28.9},{"pn":"6MT0600540","name":"简易拉伸夾黑色-上盖印刷 SCOSCHE LOGO","cat":"其他","qty":2592,"actual":12827,"quote":15928,"diff_pct":-19.5},{"pn":"6MT0600563","name":"UH4 简易拉伸夹球窝版-上盖印刷SCOSCHE LOGO","cat":"其他","qty":4998,"actual":14564,"quote":20144,"diff_pct":-27.7},{"pn":"6MT9900109","name":"SS-CD夹支架","cat":"其他","qty":5004,"actual":14387,"quote":22248,"diff_pct":-35.3},{"pn":"6MT0100395","name":"SS鹰眼PU灌胶吸盘支架-固定头-新110mmPVC铝管包胶-PU灌胶吸盘","cat":"其他","qty":1008,"actual":31452,"quote":47776,"diff_pct":-34.2},{"pn":"6MT0100396","name":"SS鹰眼吸盘支架-新110mmPVC铝管包胶-普通吸盘","cat":"其他","qty":4032,"actual":22998,"quote":31183,"diff_pct":-26.2},{"pn":"6MT0200226","name":"SS螺母底座-15mm单T弯形卡扣球头","cat":"其他","qty":19968,"actual":4229,"quote":9136,"diff_pct":-53.7},{"pn":"6MT0400096","name":"VP2 双转动冷气出风口支架-塑胶版","cat":"其他","qty":1800,"actual":23742,"quote":27124,"diff_pct":-12.5},{"pn":"6MT1300013","name":"MAG-T-Notch-XL黑色","cat":"其他","qty":1008,"actual":23009,"quote":27159,"diff_pct":-15.3},{"pn":"6MT1300091","name":"SS-MBM2-单T孔磁铁头-N35磁铁","cat":"其他","qty":14700,"actual":12260,"quote":15729,"diff_pct":-22.1},{"pn":"6MT0400100","name":"VP2M UH4简易拉伸夾球头版+VP2冷气出风口支架塑胶版","cat":"其他","qty":1800,"actual":37968,"quote":50381,"diff_pct":-24.6},{"pn":"6MT0600531","name":"重力夹具","cat":"其他","qty":2000,"actual":18128,"quote":23024,"diff_pct":-21.3},{"pn":"6MT1300107","name":"MagSafe Mount 單T版配3M1600TG","cat":"其他","qty":1100,"actual":40732,"quote":47654,"diff_pct":-14.5},{"pn":"6LG1300004","name":"SS-圆环磁铁贴片-帶定向","cat":"其他","qty":1940,"actual":17650,"quote":21695,"diff_pct":-18.6},{"pn":"6MT0200259","name":"單T卡扣星型底座支架","cat":"其他","qty":25040,"actual":4745,"quote":10321,"diff_pct":-54.0},{"pn":"6MT0400115","name":"SS-FSN2 球窝版四爪冷气支架+塑胶版15mm球头-球窝支杆","cat":"其他","qty":5040,"actual":20413,"quote":29621,"diff_pct":-31.1},{"pn":"6MT0400129","name":"MPMS-球头版+SS支杆-配四爪冷气支架","cat":"其他","qty":5040,"actual":54967,"quote":65972,"diff_pct":-16.7},{"pn":"6MT1300027","name":"SS-MBM2-单T孔磁铁头","cat":"其他","qty":1536,"actual":13481,"quote":15485,"diff_pct":-12.9},{"pn":"6MT1300072","name":"SS-MBM2-单T孔磁铁头+SS-MBM2SM-脚踏车底座","cat":"其他","qty":1536,"actual":18126,"quote":24541,"diff_pct":-26.1},{"pn":"6MT0101003","name":"SS-WSM5-吸盘支架-不含螺母","cat":"其他","qty":8096,"actual":21726,"quote":38086,"diff_pct":-43.0},{"pn":"6MT1300130","name":"SS MAGMOUNT N50磁铁-球头支架","cat":"其他","qty":7096,"actual":17732,"quote":21756,"diff_pct":-18.5},{"pn":"6MT1300131","name":"SS 磁铁支架_N50磁铁-110PVC铝条包胶","cat":"其他","qty":1020,"actual":31770,"quote":45231,"diff_pct":-29.8},{"pn":"6MT1500044","name":"DMDHD 94圆盘","cat":"其他","qty":3712,"actual":6810,"quote":9981,"diff_pct":-31.8},{"pn":"6MT0600571","name":"SS鹰眼夹具-球头版-黑色","cat":"其他","qty":1120,"actual":22937,"quote":31357,"diff_pct":-26.9},{"pn":"6MT0100999","name":"WSM4N 吸盘支架+MPMS单T版 配MPQWD球头","cat":"其他","qty":2010,"actual":50995,"quote":79533,"diff_pct":-35.9},{"pn":"6MT0101001","name":"WDEXHD吸盘转轴版+MP2T-HEAD","cat":"其他","qty":24,"actual":110388,"quote":122040,"diff_pct":-9.5},{"pn":"6MT0101007","name":"SS-WSM5吸盘支架-含15mm新螺母","cat":"其他","qty":5061,"actual":23943,"quote":39452,"diff_pct":-39.3},{"pn":"6MT9900125","name":"CD夹球窝版-无球头-活动板无logo","cat":"其他","qty":500,"actual":14790,"quote":22127,"diff_pct":-33.2},{"pn":"6LG1300002","name":"SS-圆环磁铁贴片-不帶定向","cat":"其他","qty":4320,"actual":17101,"quote":19201,"diff_pct":-10.9},{"pn":"6MT0600593","name":"可调式重力夹具-T孔版-黑色SS Logo版","cat":"其他","qty":5040,"actual":27948,"quote":37800,"diff_pct":-26.1},{"pn":"6MT0600595","name":"可调式重力夹具-T孔版-上盖印刷peripower logo","cat":"其他","qty":1800,"actual":26269,"quote":38287,"diff_pct":-31.4},{"pn":"6MT1300126","name":"MagSafe Elite儀仪表板支架-金属版","cat":"其他","qty":3734,"actual":78712,"quote":100326,"diff_pct":-21.5},{"pn":"6MT0101000","name":"WDEXHD吸盘转轴版+BMG1","cat":"其他","qty":1200,"actual":132369,"quote":152432,"diff_pct":-13.2},{"pn":"6MT1100360","name":"脚踏车夹具支架-BMG1-金属旋钮(不含22mm&25mm塑膠墊)","cat":"其他","qty":528,"actual":62166,"quote":76934,"diff_pct":-19.2},{"pn":"6MT1300128","name":"Scosche MEMS2D-AP2 苹果MagSafe Elit仪表板支架-金属版","cat":"其他","qty":2000,"actual":86476,"quote":91480,"diff_pct":-5.5},{"pn":"6MT1300134","name":"SS-HD -圆环磁铁贴片","cat":"其他","qty":1980,"actual":18222,"quote":21351,"diff_pct":-14.7},{"pn":"6MT1300135","name":"SS-MXMS 磁铁头配BSB15AMPS 转接片","cat":"其他","qty":2500,"actual":45673,"quote":61086,"diff_pct":-25.2},{"pn":"6MT1300136","name":"SS-SMS2磁铁头配WDA固定杆灌胶吸盘支架","cat":"其他","qty":9000,"actual":67639,"quote":91290,"diff_pct":-25.9},{"pn":"6MT1300137","name":"SS-SMS1磁铁头配RM可翻转冷气支架","cat":"其他","qty":20016,"actual":60250,"quote":69320,"diff_pct":-13.1},{"pn":"6MT1300138","name":"WDEXHD吸盘转轴版+MP2-20.7 HEAD","cat":"其他","qty":2016,"actual":108894,"quote":132516,"diff_pct":-17.8},{"pn":"6MT1300110","name":"SS MagSafe Mount 球头版+BSB15AMPS-转接片","cat":"其他","qty":1000,"actual":40076,"quote":54184,"diff_pct":-26.0},{"pn":"6MT1300124","name":"MagSafe Elite冷气支架-金属版","cat":"其他","qty":1020,"actual":57138,"quote":86597,"diff_pct":-34.0},{"pn":"6MT0101011","name":"WSM3支架+SMS2磁铁头","cat":"其他","qty":16910,"actual":54151,"quote":67700,"diff_pct":-20.0},{"pn":"6MT0101012","name":"SS-SMS2球头版磁铁头配WDA支架","cat":"其他","qty":2880,"actual":67206,"quote":79640,"diff_pct":-15.6},{"pn":"6MT1300141","name":"SS-SMS2球头版磁铁头配RM可翻转冷气支架","cat":"其他","qty":7536,"actual":60143,"quote":69325,"diff_pct":-13.2},{"pn":"6MT0100993","name":"SCOSCHE MPQWD 支架（含球頭）+主体定制保护膜","cat":"其他","qty":3525,"actual":22621,"quote":50018,"diff_pct":-54.8},{"pn":"6MT1300142","name":"SMS1磁鐵頭15mm球头版配CD夹","cat":"其他","qty":1008,"actual":52121,"quote":55814,"diff_pct":-6.6},{"pn":"6LG9900009","name":"VN-UNB9296_9-296 噴瓶_越南","cat":"其他","qty":9964,"actual":8800,"quote":9954,"diff_pct":-11.6},{"pn":"6MT0100990","name":"SCOSCHE MPQWD 支架（含球頭）","cat":"其他","qty":3019,"actual":23420,"quote":33262,"diff_pct":-29.6},{"pn":"6MT0200262","name":"BSB15OVL球窝底座配15mm单T弯形卡扣球头","cat":"其他","qty":1505,"actual":7376,"quote":15561,"diff_pct":-52.6},{"pn":"6LG1300003","name":"SS-圆形磁铁贴片-不帶定向","cat":"其他","qty":3300,"actual":17440,"quote":20008,"diff_pct":-12.8},{"pn":"6MT1300152","name":"ELECOM_X9双磁铁头支架_P-DSMMWBK","cat":"其他","qty":2148,"actual":45428,"quote":47405,"diff_pct":-4.2},{"pn":"6MT1300153","name":"ELECOM_X9双磁铁头支架-白色_P-DSMMWWH","cat":"其他","qty":1448,"actual":45772,"quote":48087,"diff_pct":-4.8},{"pn":"6MT1300154","name":"ELECOM_X9双磁铁头支架-粉紅色_P-DSMMWPN","cat":"其他","qty":1000,"actual":45240,"quote":48087,"diff_pct":-5.9},{"pn":"6MT1400049","name":"SS-高端车载杯架","cat":"其他","qty":512,"actual":179111,"quote":165607,"diff_pct":8.2},{"pn":"6MT0100921","name":"一体式吸盘支架-配SCOSCHE磁铁球头-N50磁铁","cat":"其他","qty":9958,"actual":31896,"quote":36539,"diff_pct":-12.7},{"pn":"6MT0400120","name":"塑胶版15mm球头-球窝支杆+Magsafe Mount球头版+球窝版四爪冷气支架","cat":"其他","qty":1980,"actual":59636,"quote":75703,"diff_pct":-21.2},{"pn":"6MT1300155","name":"MAGFM-3M1600TG版-N50版本","cat":"其他","qty":10018,"actual":13589,"quote":18169,"diff_pct":-25.2},{"pn":"D0YS000570","name":"简易三爪孔拉伸夹-上盖印刷SCOSCHE LOGO","cat":"印刷Logo","qty":13000,"actual":2467,"quote":3614,"diff_pct":-31.7},{"pn":"D0LD000004","name":"艾菲尔背夹-球头底座平面-雷雕变数号码","cat":"雷雕","qty":5590,"actual":1848,"quote":3039,"diff_pct":-39.2},{"pn":"D0LD000005","name":"FSN 球窝版-平面球窝-雷雕变数号码","cat":"雷雕","qty":7536,"actual":813,"quote":2068,"diff_pct":-60.7},{"pn":"D0YS000643","name":"MPMS-球头版主体_两侧印刷logo","cat":"印刷Logo","qty":5200,"actual":5577,"quote":5201,"diff_pct":7.2},{"pn":"D0YS000645","name":"可调重力夹具-下盖-移印SS-logo-亮黑色","cat":"印刷Logo","qty":5000,"actual":3673,"quote":3811,"diff_pct":-3.6},{"pn":"D0YS000642","name":"MPMS-单T版主体_两侧印刷logo","cat":"印刷Logo","qty":4530,"actual":4077,"quote":5201,"diff_pct":-21.6},{"pn":"D5TY000105","name":"可调重力夹具-上盖垫片-黑色-烫印SS logo","cat":"其他","qty":10000,"actual":1613,"quote":1730,"diff_pct":-6.8},{"pn":"D0LD000009","name":"SS 80mm杯垫-镭雕变数号码","cat":"雷雕","qty":50250,"actual":2249,"quote":3029,"diff_pct":-25.8},{"pn":"D0LD000010","name":"SS-单T转动头-镭雕变数号码","cat":"雷雕","qty":43734,"actual":918,"quote":2122,"diff_pct":-56.7},{"pn":"D0LD000013","name":"鹰眼压杆-镭雕变数号码","cat":"雷雕","qty":15375,"actual":1199,"quote":2090,"diff_pct":-42.6},{"pn":"D0LD000015","name":"一体式吸盘支架-压杆-镭雕变数号码","cat":"雷雕","qty":31874,"actual":717,"quote":1906,"diff_pct":-62.4},{"pn":"D0LD000016","name":"SS新吸盘压杆-雷雕变数号码","cat":"雷雕","qty":50240,"actual":760,"quote":2203,"diff_pct":-65.5},{"pn":"D0YS000646","name":"MXMS-上盖2侧印刷Logo","cat":"印刷Logo","qty":3000,"actual":3635,"quote":2798,"diff_pct":29.9},{"pn":"D0LD000011","name":"SS鹰眼夹具-左翅膀-镭雕变数号码","cat":"雷雕","qty":80490,"actual":1766,"quote":3941,"diff_pct":-55.2},{"pn":"D0LD000012","name":"简易三爪孔拉伸夹-滑动夹臂-镭雕变数号码","cat":"雷雕","qty":20770,"actual":1843,"quote":2900,"diff_pct":-36.5},{"pn":"D0LD000020","name":"SS星型底座-有槽有SCOSCHE字-镭雕变数号码","cat":"雷雕","qty":34870,"actual":864,"quote":1933,"diff_pct":-55.3},{"pn":"D0LD000006","name":"MAGSAFE_MOUNT-单T底座-鐳雕变数号码","cat":"雷雕","qty":25050,"actual":2322,"quote":2869,"diff_pct":-19.0},{"pn":"D0LD000008","name":"SS-WDEX V2连杆支架-压杆-镭雕变数号码","cat":"雷雕","qty":7459,"actual":1693,"quote":2653,"diff_pct":-36.2},{"pn":"D0LD000018","name":"SS-圆环磁铁贴片主体-镭雕变数号码","cat":"雷雕","qty":6000,"actual":2782,"quote":4768,"diff_pct":-41.7},{"pn":"D0LD000021","name":"Elite Dash-转动盖（带螺丝孔）镭雕变数号码","cat":"雷雕","qty":1988,"actual":726,"quote":1798,"diff_pct":-59.6},{"pn":"D0LD000023","name":"Elite Dash底座-镭雕变数号码","cat":"雷雕","qty":1985,"actual":926,"quote":1476,"diff_pct":-37.2},{"pn":"D0LD000024","name":"SS-MAGVM-支架底盖镭雕变数号码","cat":"雷雕","qty":1097,"actual":875,"quote":1793,"diff_pct":-51.2},{"pn":"D0LD000025","name":"单转动吸盘支架压杆-镭雕变数号码","cat":"雷雕","qty":5970,"actual":1688,"quote":3529,"diff_pct":-52.2},{"pn":"D0LD000026","name":"SS-圆环磁铁贴片-主体-帶定向镭雕变数号码","cat":"雷雕","qty":3252,"actual":2167,"quote":5577,"diff_pct":-61.1},{"pn":"D0LD000027","name":"15mm球窩AMPS转接片-镭雕变数号码","cat":"雷雕","qty":1532,"actual":1561,"quote":2991,"diff_pct":-47.8},{"pn":"D0LD000029","name":"DMDHD 94圆盘-镭雕变数号码","cat":"雷雕","qty":3712,"actual":2460,"quote":5131,"diff_pct":-52.1},{"pn":"D0LD000014","name":"可调重力夹具-上盖-镭雕变数号码","cat":"雷雕","qty":10110,"actual":3034,"quote":3727,"diff_pct":-18.6},{"pn":"D0LD000030","name":"MPMS-内盖-镭雕变数号码","cat":"雷雕","qty":5035,"actual":1005,"quote":3125,"diff_pct":-67.8},{"pn":"D0LD000031","name":"SS-MAGDM-PRO-球窝底座-镭雕变数号码","cat":"雷雕","qty":1505,"actual":1093,"quote":3118,"diff_pct":-65.0},{"pn":"D0LD000034","name":"磁铁座-镭雕变数号码","cat":"雷雕","qty":25525,"actual":1267,"quote":2369,"diff_pct":-46.5},{"pn":"D0LD000035","name":"WDEXHD压杆-镭雕变数号码","cat":"雷雕","qty":2527,"actual":1128,"quote":2784,"diff_pct":-59.5},{"pn":"D0LD000036","name":"SS-MAGFM-底盖-镭雕变数号码","cat":"雷雕","qty":12018,"actual":755,"quote":2723,"diff_pct":-72.3},{"pn":"D0YS000648","name":"SMS1 球头磁铁座-印刷logo","cat":"印刷Logo","qty":2430,"actual":4255,"quote":3042,"diff_pct":39.9},{"pn":"D0YS000649","name":"SMS2 T孔磁铁座-印刷logo","cat":"印刷Logo","qty":35000,"actual":3886,"quote":3174,"diff_pct":22.4},{"pn":"D0LD000019","name":"脚踏车夹具支架-下固定座-镭雕变数号码","cat":"雷雕","qty":1516,"actual":2832,"quote":4641,"diff_pct":-39.0},{"pn":"D0LD000022","name":"SS平板磁铁支架-X形底座-镭雕变数号码","cat":"雷雕","qty":50,"actual":1992,"quote":2589,"diff_pct":-23.1},{"pn":"D0LD000032","name":"SS-MAGDM-MICRO-球头底座-镭雕变数号码","cat":"雷雕","qty":5010,"actual":729,"quote":2603,"diff_pct":-72.0},{"pn":"D0LD000033","name":"SS-MAGDM-MINI-球头底座-镭雕变数号码","cat":"雷雕","qty":9662,"actual":1053,"quote":2789,"diff_pct":-62.2},{"pn":"D0YS000650","name":"SMS2 球头磁铁座-印刷logo","cat":"印刷Logo","qty":35038,"actual":3774,"quote":3150,"diff_pct":19.8},{"pn":"D1LD000002","name":"SS-MAGDM-MINI-镀锌钢板-SECC-镭雕变数号码","cat":"其他","qty":2016,"actual":945,"quote":1398,"diff_pct":-32.4},{"pn":"D0LD000037","name":"BSB15BRT球窝底座-PA-镭雕变数号码","cat":"雷雕","qty":24115,"actual":851,"quote":2202,"diff_pct":-61.4},{"pn":"D0LD000038","name":"CD夹活动板-镭雕变数号码","cat":"雷雕","qty":1983,"actual":2009,"quote":5357,"diff_pct":-62.5},{"pn":"D0LD000039","name":"WSM3 支架压杆-镭雕变数号码","cat":"雷雕","qty":14850,"actual":1129,"quote":1984,"diff_pct":-43.1},{"pn":"D0YS000658","name":"MRQTG-上盖印刷logo","cat":"印刷Logo","qty":1370,"actual":4757,"quote":6073,"diff_pct":-21.7},{"pn":"D0YS000659","name":"Q2充电头外壳-三面印刷logo","cat":"印刷Logo","qty":300,"actual":3572,"quote":2915,"diff_pct":22.5},{"pn":"D0LD000044","name":"SS-高端车载杯架-底盖-镭雕变数号码","cat":"雷雕","qty":506,"actual":10950,"quote":7735,"diff_pct":41.6},{"pn":"G4YN000003","name":"SS-包装吊耳910SCOSBK-黑色-含3M胶-简易包装(越南工厂)","cat":"其他","qty":21500,"actual":1038,"quote":1749,"diff_pct":-40.7},{"pn":"G0SH000008","name":"BC15AL-15球头加长版-黑色-越南爱科思达-简易包装4000个","cat":"簡易包裝","qty":11564,"actual":1225,"quote":2916,"diff_pct":-58.0},{"pn":"G4SH000039","name":"SS-BSB15AMPS-UB-转接片-越南简易包装","cat":"簡易包裝","qty":7200,"actual":6126,"quote":10605,"diff_pct":-42.2},{"pn":"G4SH000038","name":"SS-MPWD-螺母-越南爱科思达-托盘包装1260个","cat":"簡易包裝","qty":8096,"actual":2290,"quote":4250,"diff_pct":-46.1},{"pn":"G4SH000040","name":"SS BSB15AMPS-转接片-越南爱科思达-简易包装400个","cat":"簡易包裝","qty":6523,"actual":7878,"quote":10606,"diff_pct":-25.7},{"pn":"G0SH000012","name":"MPQWD球头-越南爱科思达标签-简易包装1000个","cat":"簡易包裝","qty":5044,"actual":1370,"quote":3094,"diff_pct":-55.7},{"pn":"G4SH000042","name":"BSB15BRT球窝底座3M胶-3M1600TG-來料含外箱-含越南爱科思达标签","cat":"簡易包裝","qty":20264,"actual":1286,"quote":1332,"diff_pct":-3.4},{"pn":"G4SH000043","name":"BSB15BRT球窝底座+SS-MPWD-螺母-越南爱科思达标签-蜂巢包装500个","cat":"簡易包裝","qty":5060,"actual":9664,"quote":16111,"diff_pct":-40.0},{"pn":"G4SH000049","name":"266MPLTMSPCH5-UB 超薄磁铁环-越南简易包装","cat":"簡易包裝","qty":40620,"actual":13599,"quote":12026,"diff_pct":13.1},{"pn":"G4SH000051","name":"SS BSB15AMPS-转接片-越南爱科思达-简易包装400套","cat":"簡易包裝","qty":9539,"actual":6524,"quote":10606,"diff_pct":-38.5},{"pn":"G4SH000052","name":"B20AMPS-UB 球头转AMPS+配件包_越南简易包装","cat":"簡易包裝","qty":200,"actual":5775,"quote":6847,"diff_pct":-15.7},{"pn":"G4YN000022","name":"SS-包装吊耳-黄色蝴蝶孔-含3M胶-简易包装(越南工厂)","cat":"其他","qty":2800,"actual":1013,"quote":1635,"diff_pct":-38.1},{"pn":"G0SH000013","name":"SS-双磁铁头-15mm球头-越南爱科思达标签-简易包装2000个","cat":"簡易包裝","qty":1015,"actual":1226,"quote":3028,"diff_pct":-59.5},{"pn":"G0HS000002","name":"121A-FD2929S-FL_大定位件-简易包装(越南)","cat":"其他","qty":1600,"actual":981,"quote":2019,"diff_pct":-51.4},{"pn":"G0HS000003","name":"121A-FD2929S-LH_连接件_简易包装(越南)","cat":"其他","qty":1200,"actual":4449,"quote":5068,"diff_pct":-12.2},{"pn":"G4HS000001","name":"1242-FD2929M-1LH_拉柄-表面电镀_简易包装(越南)","cat":"其他","qty":4700,"actual":19190,"quote":21941,"diff_pct":-12.5},{"pn":"G4HS000002","name":"1242-FD2929M-1RH_拉柄-表面电镀_简易包装(越南)","cat":"其他","qty":800,"actual":18840,"quote":21941,"diff_pct":-14.1},{"pn":"G4SH000054","name":"SS-FSN2 球窝版四爪冷气支架-配SS新螺母含爱科思达标签-越南蜂巢包装250个","cat":"簡易包裝","qty":5521,"actual":15773,"quote":19697,"diff_pct":-19.9},{"pn":"G4SH000055","name":"WDA 固定杆灌胶吸盘支架含爱科思达标签-越南蜂巢包装90个","cat":"簡易包裝","qty":5521,"actual":28703,"quote":61235,"diff_pct":-53.1},{"pn":"G4SH000056","name":"BSB15BRT球窩底座+3M胶-含爱科思达标签-越南蜂巢包装500个","cat":"簡易包裝","qty":2011,"actual":7252,"quote":9210,"diff_pct":-21.3},{"pn":"G4SH000057","name":"RM 塑胶版可翻转支架含爱科思达标签-越南蜂巢包装400个","cat":"簡易包裝","qty":5521,"actual":14532,"quote":21287,"diff_pct":-31.7},{"pn":"G4SH000058","name":"BSB15BRT球窩底座+3M胶-越南蜂巢包装500个","cat":"簡易包裝","qty":1000,"actual":7225,"quote":9210,"diff_pct":-21.6},{"pn":"G0HS000001","name":"HU-US49051-拆装棒套装(橙色)-简易包装(越南)","cat":"其他","qty":4500,"actual":36239,"quote":43437,"diff_pct":-16.6},{"pn":"G0SH000014","name":"SCOSCHE 266ACCPK33-UB含SMS2WDA說明書定位块酒精片_越南","cat":"簡易包裝","qty":3000,"actual":2717,"quote":3416,"diff_pct":-20.5},{"pn":"G0SH000015","name":"266ACCPK34-UB含SMS2VWDA說明書定位塊酒精片_越南","cat":"簡易包裝","qty":6000,"actual":3061,"quote":3512,"diff_pct":-12.9},{"pn":"4MT0100035","name":"普通吸盤-透明-內芯-不帶保護膜","cat":"自製注塑件","qty":32000,"actual":2385,"quote":2969,"diff_pct":-19.7},{"pn":"4MT0100250","name":"SS-67 PVC新吸盘","cat":"自製注塑件","qty":48893,"actual":2422,"quote":3736,"diff_pct":-35.2},{"pn":"4MT0200016","name":"SS螺母底座_3M双面胶3M1600TG-紅底白字款7-14版","cat":"自製注塑件","qty":15024,"actual":3611,"quote":5647,"diff_pct":-36.1},{"pn":"4MT0200050","name":"SS星型底座(有槽有SCOSCHE字)+3M贴","cat":"自製注塑件","qty":59911,"actual":2803,"quote":4698,"diff_pct":-40.3},{"pn":"4MT0200068","name":"SS-包装吊耳-黄色-含3M胶","cat":"自製注塑件","qty":60000,"actual":698,"quote":1049,"diff_pct":-33.5},{"pn":"4MT0200073","name":"SS-MAGDM-PRO-球窝底座+3M贴","cat":"自製注塑件","qty":1505,"actual":3965,"quote":7120,"diff_pct":-44.3},{"pn":"4MT0200076","name":"15MM球头粘贴支架-3M5925","cat":"自製注塑件","qty":1465,"actual":5264,"quote":6364,"diff_pct":-17.3},{"pn":"4MT0200078","name":"SS-MAGDM-MICRO球头底座-（3M胶5925）","cat":"自製注塑件","qty":7994,"actual":2905,"quote":5356,"diff_pct":-45.8},{"pn":"4MT1300003","name":"SS-MAGVM-檔腳-包1074彈簧鋼","cat":"自製注塑件","qty":10000,"actual":2269,"quote":3037,"diff_pct":-25.3},{"pn":"4MT1300036","name":"MagSafe Mount 球頭版","cat":"自製注塑件","qty":10020,"actual":39164,"quote":43348,"diff_pct":-9.7},{"pn":"4MT1400112","name":"轉動頭-360度-POM","cat":"自製注塑件","qty":5088,"actual":2657,"quote":4707,"diff_pct":-43.6},{"pn":"4MT1400151","name":"SS-MPWD-螺母","cat":"自製注塑件","qty":65000,"actual":2001,"quote":3926,"diff_pct":-49.0},{"pn":"4MT1400356","name":"SS-WDEX V2连杆支架-旋转架上下盖+固定座-超声波","cat":"自製注塑件","qty":5100,"actual":5555,"quote":11548,"diff_pct":-51.9},{"pn":"4MT1400377","name":"新版110mmPVC铝管包胶-黑色","cat":"自製注塑件","qty":88280,"actual":6446,"quote":8186,"diff_pct":-21.3},{"pn":"4MT1400392","name":"SS-塑胶版车用杯架-伸缩脚+推拉螺母+推拉杆","cat":"自製注塑件","qty":1008,"actual":36306,"quote":46196,"diff_pct":-21.4},{"pn":"4PT1300003","name":"110mm铝管端包胶","cat":"自製注塑件","qty":60000,"actual":6463,"quote":4374,"diff_pct":47.8},{"pn":"4PT9900020","name":"Screw ST4*8配件包","cat":"自製注塑件","qty":1008,"actual":1806,"quote":1709,"diff_pct":5.7},{"pn":"4QT9900054","name":"SS磁铁球头","cat":"自製注塑件","qty":15305,"actual":12023,"quote":13926,"diff_pct":-13.7},{"pn":"4MT0200046","name":"SS-包装吊耳910SCOSBK-黑色-含3M胶","cat":"自製注塑件","qty":113350,"actual":705,"quote":1163,"diff_pct":-39.4},{"pn":"4MT1400344","name":"SS-WDEX V2连杆支架-紧固扭包胶螺杆","cat":"自製注塑件","qty":17000,"actual":1827,"quote":2624,"diff_pct":-30.4},{"pn":"4MT1400346","name":"SS-CD夹-15球头转16球头支架","cat":"自製注塑件","qty":4937,"actual":5445,"quote":8856,"diff_pct":-38.5},{"pn":"4MT0400018","name":"SS-MINI&MICRO-冷气出风口支架","cat":"自製注塑件","qty":7953,"actual":6941,"quote":7784,"diff_pct":-10.8},{"pn":"4MT1400383","name":"Scosche 塑胶版15mm球頭-球窝支杆","cat":"自製注塑件","qty":2000,"actual":5673,"quote":8802,"diff_pct":-35.5},{"pn":"4MT1300035","name":"MagSafe Mount 單T版","cat":"自製注塑件","qty":19450,"actual":35485,"quote":41648,"diff_pct":-14.8},{"pn":"4MT1300042","name":"MPMS-球头版-非Apple版","cat":"自製注塑件","qty":5040,"actual":33720,"quote":35310,"diff_pct":-4.5},{"pn":"4MT1100021","name":"SS-MBM2SM-脚踏车支架底座","cat":"自製注塑件","qty":1536,"actual":3928,"quote":7379,"diff_pct":-46.8},{"pn":"4MT1400369","name":"SS BSB15AMPS-转接片","cat":"自製注塑件","qty":1532,"actual":4211,"quote":7919,"diff_pct":-46.8},{"pn":"4QT9900251","name":"SS BSB15AMPS-转接片配件包","cat":"自製注塑件","qty":1761,"actual":1067,"quote":1187,"diff_pct":-10.1},{"pn":"4MT0600060","name":"脚踏车夹具支架-BMG1-金属旋钮+20mm球头","cat":"自製注塑件","qty":2704,"actual":57235,"quote":64788,"diff_pct":-11.7},{"pn":"4MT1300041","name":"MPMS-单T版-非Apple版","cat":"自製注塑件","qty":2010,"actual":25718,"quote":31233,"diff_pct":-17.7},{"pn":"4MT1400387","name":"脚踏车夹具支架-拉臂包胶","cat":"自製注塑件","qty":5000,"actual":5241,"quote":6618,"diff_pct":-20.8},{"pn":"4MT1400388","name":"脚踏车夹具支架-20MM球头包螺母","cat":"自製注塑件","qty":2000,"actual":3094,"quote":2855,"diff_pct":8.4},{"pn":"4MT0100270","name":"WDEXHD吸盘组件","cat":"自製注塑件","qty":5000,"actual":9568,"quote":11402,"diff_pct":-16.1},{"pn":"4MT0100271","name":"WDEXHD 吸盘转轴版","cat":"自製注塑件","qty":1200,"actual":41460,"quote":50304,"diff_pct":-17.6},{"pn":"4MT0100272","name":"WDEXHD 吸盘球头版","cat":"自製注塑件","qty":2512,"actual":32706,"quote":41539,"diff_pct":-21.3},{"pn":"4MT0600059","name":"脚踏车夹具支架-BMG1-金属旋钮+15mm球头","cat":"自製注塑件","qty":8,"actual":83140,"quote":62453,"diff_pct":33.1},{"pn":"4MT1400421","name":"金属夹臂+旋钮","cat":"自製注塑件","qty":3276,"actual":31965,"quote":36193,"diff_pct":-11.7},{"pn":"4MT1400422","name":"WDEXHD左右夹臂旋钮包胶","cat":"自製注塑件","qty":9380,"actual":5145,"quote":5907,"diff_pct":-12.9},{"pn":"4MT1400423","name":"SS金属连杆+脚踏车夹具支架","cat":"自製注塑件","qty":1504,"actual":151382,"quote":167322,"diff_pct":-9.5},{"pn":"4MT1300012","name":"SS磁铁-球头支架","cat":"自製注塑件","qty":17098,"actual":13548,"quote":14256,"diff_pct":-5.0},{"pn":"4MT1400398","name":"SS-FSN2 球窝版四爪冷气支架-无螺母","cat":"自製注塑件","qty":7536,"actual":12132,"quote":16031,"diff_pct":-24.3},{"pn":"4MT0200064","name":"SS-包装平面吊耳配件T孔-黑色-含3M胶","cat":"自製注塑件","qty":20000,"actual":1694,"quote":1964,"diff_pct":-13.7},{"pn":"4MT0200082","name":"Elite Dash塑胶底座-3M胶5611","cat":"自製注塑件","qty":3020,"actual":4489,"quote":4787,"diff_pct":-6.2},{"pn":"4MA9900001","name":"GPS单臂龙头支架-配件包","cat":"其他","qty":528,"actual":1266,"quote":1454,"diff_pct":-12.9},{"pn":"4MT0200086","name":"MXMS 磁铁头-15mm球头版","cat":"自製注塑件","qty":2500,"actual":39765,"quote":45228,"diff_pct":-12.1},{"pn":"4MT1400436","name":"RM 塑膠版可翻轉支架-连杆+上盖-超声波","cat":"自製注塑件","qty":29915,"actual":4717,"quote":7313,"diff_pct":-35.5},{"pn":"4QT9900272","name":"RM 塑膠版可翻转支架-旋钮包胶","cat":"自製注塑件","qty":20206,"actual":2754,"quote":5093,"diff_pct":-45.9},{"pn":"4QT9900273","name":"WDA-固定杆上下盖-超声波","cat":"自製注塑件","qty":2950,"actual":4791,"quote":4207,"diff_pct":13.9},{"pn":"4MT0100275","name":"WDA 固定杆灌胶吸盤支架","cat":"自製注塑件","qty":2880,"actual":34864,"quote":58625,"diff_pct":-40.5},{"pn":"4MT0200083","name":"BSB15BRT球窩底座+SS MPWD-螺母","cat":"自製注塑件","qty":18109,"actual":8576,"quote":14475,"diff_pct":-40.8},{"pn":"4MT0200089","name":"MXMS 磁铁头-20mm球头版","cat":"自製注塑件","qty":1000,"actual":40947,"quote":54941,"diff_pct":-25.5},{"pn":"4MT0200091","name":"BSB15BRT球窩底座+3M胶-越南版","cat":"自製注塑件","qty":18632,"actual":5497,"quote":7988,"diff_pct":-31.2},{"pn":"4MT1300049","name":"MP2-20.7 HEAD","cat":"自製注塑件","qty":1008,"actual":39811,"quote":41334,"diff_pct":-3.7},{"pn":"4MT1300051","name":"SMS1磁铁头-15mm球头版","cat":"自製注塑件","qty":20016,"actual":29889,"quote":31358,"diff_pct":-4.7},{"pn":"4MT1300052","name":"SMS2磁铁头-T孔版","cat":"自製注塑件","qty":10560,"actual":31267,"quote":29590,"diff_pct":5.7},{"pn":"4MT1300055","name":"MPLTMSPCH5 超薄磁铁环","cat":"自製注塑件","qty":37696,"actual":12390,"quote":11985,"diff_pct":3.4},{"pn":"4MT1400425","name":"RM 塑胶版可翻转支架","cat":"自製注塑件","qty":7536,"actual":13716,"quote":19399,"diff_pct":-29.3},{"pn":"4MT9900042","name":"91762腳踏車展示架","cat":"自製注塑件","qty":503,"actual":263826,"quote":264504,"diff_pct":-0.3},{"pn":"4MT0100276","name":"WSM3支架+SS-15mm新螺母","cat":"自製注塑件","qty":16920,"actual":21346,"quote":35725,"diff_pct":-40.3},{"pn":"4MT1300056","name":"SS金属连杆+MP2-20.7HEAD","cat":"自製注塑件","qty":1008,"actual":134332,"quote":147406,"diff_pct":-8.9},{"pn":"4MT9900028","name":"SS磁铁D头-N50版","cat":"自製注塑件","qty":1020,"actual":12834,"quote":17063,"diff_pct":-24.8},{"pn":"4MT0200095","name":"BSB15BRT新螺母球窝底座-配单T卡扣球头-越南版","cat":"自製注塑件","qty":10560,"actual":8440,"quote":12762,"diff_pct":-33.9},{"pn":"4MT1300053","name":"SMS2磁铁头-15mm球头版","cat":"自製注塑件","qty":27406,"actual":31753,"quote":31340,"diff_pct":1.3},{"pn":"4MT1400438","name":"定位卡導向器_越南版","cat":"自製注塑件","qty":42496,"actual":18162,"quote":17950,"diff_pct":1.2},{"pn":"4MT1300054","name":"SMS1磁铁头-T孔版","cat":"自製注塑件","qty":2,"actual":75962,"quote":30255,"diff_pct":151.1},{"pn":"4MT9900043","name":"SS CD夹+SS 15mm新螺母","cat":"自製注塑件","qty":1008,"actual":19797,"quote":24095,"diff_pct":-17.8},{"pn":"4MT0300005","name":"sandwich后头枕支架(無接頭)-上盖印刷S型LOGO","cat":"自製注塑件","qty":4,"actual":37492,"quote":41708,"diff_pct":-10.1},{"pn":"4MT1400105","name":"sandwich-後頭枕支架旋扭包雙吸盤螺帽","cat":"自製注塑件","qty":84,"actual":1959,"quote":1614,"diff_pct":21.4},{"pn":"4MT1400440","name":"VN-FD2507MR-FL內門把","cat":"VN客戶專屬","qty":1540,"actual":60613,"quote":80110,"diff_pct":-24.3},{"pn":"4MT1400441","name":"VN-FD2507MR-FR 內門把","cat":"VN客戶專屬","qty":961,"actual":62248,"quote":80103,"diff_pct":-22.3},{"pn":"4MT1400442","name":"VN-GM3523A-BZ 底座","cat":"VN客戶專屬","qty":18500,"actual":11746,"quote":15017,"diff_pct":-21.8},{"pn":"4MT1400443","name":"VN-GM3523A-TG1 拉柄","cat":"VN客戶專屬","qty":1110,"actual":62792,"quote":55279,"diff_pct":13.6},{"pn":"4MT1400444","name":"VN-FD3505A-TG外門把","cat":"VN客戶專屬","qty":1570,"actual":50142,"quote":53631,"diff_pct":-6.5},{"pn":"4MT1400445","name":"VN-GM3523A-FRK 外門把","cat":"VN客戶專屬","qty":3930,"actual":48326,"quote":47503,"diff_pct":1.7},{"pn":"4MT1400446","name":"VN-GM3523A-RL外門把","cat":"VN客戶專屬","qty":1380,"actual":52835,"quote":52989,"diff_pct":-0.3},{"pn":"4MT1400447","name":"VN-GM3523A-RR外門把","cat":"VN客戶專屬","qty":2520,"actual":54177,"quote":52988,"diff_pct":2.2},{"pn":"4MT1400448","name":"VN-GM3523A-FL 外門把","cat":"VN客戶專屬","qty":19360,"actual":51088,"quote":51520,"diff_pct":-0.8},{"pn":"4MT1400449","name":"VN-GM3523A-FR外門把","cat":"VN客戶專屬","qty":8861,"actual":48546,"quote":51518,"diff_pct":-5.8},{"pn":"4MT1400450","name":"VN-GM2548A-FL 內門把拉手","cat":"VN客戶專屬","qty":4740,"actual":23169,"quote":27289,"diff_pct":-15.1},{"pn":"4MT1400460","name":"VN-GM3545A-RL 外門把","cat":"VN客戶專屬","qty":1020,"actual":65275,"quote":50200,"diff_pct":30.0},{"pn":"4MT1400461","name":"VN-GM3545A-RR 外門把","cat":"VN客戶專屬","qty":1020,"actual":65243,"quote":50193,"diff_pct":30.0},{"pn":"4MT1400467","name":"VN-TY3246MA-FR 外門把","cat":"VN客戶專屬","qty":2880,"actual":63447,"quote":74338,"diff_pct":-14.7},{"pn":"4MT1400470","name":"VN-TY3246S-FL 外門把","cat":"VN客戶專屬","qty":1530,"actual":45165,"quote":44715,"diff_pct":1.0},{"pn":"4QT1400010","name":"2311-14右底座-RR/FRK-F螺母镶件","cat":"自製注塑件","qty":1500,"actual":28302,"quote":23862,"diff_pct":18.6},{"pn":"4QT1400011","name":"2311-14左底座-RL-R螺母镶件","cat":"自製注塑件","qty":2500,"actual":23790,"quote":24625,"diff_pct":-3.4},{"pn":"4QT1400012","name":"2311-14右底座-RR/FRK-R螺母镶件","cat":"自製注塑件","qty":2500,"actual":23790,"quote":24625,"diff_pct":-3.4},{"pn":"4QT1400013","name":"外把手有孔底座-FL-F螺母镶件","cat":"自製注塑件","qty":1751,"actual":23311,"quote":26691,"diff_pct":-12.7},{"pn":"4QT1400014","name":"2311-14底座-FR-F螺母镶件","cat":"自製注塑件","qty":1500,"actual":22926,"quote":26691,"diff_pct":-14.1},{"pn":"4QT1400023","name":"TY3246A-FL_底座咬花螺母镶件","cat":"自製注塑件","qty":1500,"actual":11047,"quote":12160,"diff_pct":-9.2},{"pn":"4QT1400024","name":"TY3246A-FR_底座咬花螺母镶件","cat":"自製注塑件","qty":1500,"actual":11047,"quote":12160,"diff_pct":-9.2},{"pn":"4QT1400026","name":"TY3246S-FR_底座光面螺母镶件","cat":"自製注塑件","qty":1500,"actual":10973,"quote":12964,"diff_pct":-15.4},{"pn":"4QT1400027","name":"TY3246S-FL_底座光面螺母镶件","cat":"自製注塑件","qty":1500,"actual":10973,"quote":13439,"diff_pct":-18.3},{"pn":"4QT9900271","name":"MPQWD支架主体+PE保护膜","cat":"自製注塑件","qty":3505,"actual":7308,"quote":4948,"diff_pct":47.7},{"pn":"4MT1300058","name":"SS金属连杆115.5mm+MXMS 磁铁头-20mm球头版","cat":"自製注塑件","qty":1008,"actual":124390,"quote":157476,"diff_pct":-21.0},{"pn":"4MT1400451","name":"VN-GM2548A-FR 內門把拉手","cat":"VN客戶專屬","qty":3390,"actual":18434,"quote":27491,"diff_pct":-32.9},{"pn":"4MT1400452","name":"VN-GM2548A-FL 內門把底座","cat":"VN客戶專屬","qty":16631,"actual":35670,"quote":35520,"diff_pct":0.4},{"pn":"4MT1400453","name":"VN-GM2548A-FR 內門把底座","cat":"VN客戶專屬","qty":3270,"actual":35511,"quote":35520,"diff_pct":-0.0},{"pn":"4MT1400454","name":"VN-GM3545M-FRK 外門把","cat":"VN客戶專屬","qty":4780,"actual":115731,"quote":145735,"diff_pct":-20.6},{"pn":"4MT1400455","name":"VN-GM3545M-FL 外門把","cat":"VN客戶專屬","qty":14510,"actual":116608,"quote":153610,"diff_pct":-24.1},{"pn":"4MT1400456","name":"VN-GM3545M-RL 外門把","cat":"VN客戶專屬","qty":6270,"actual":120678,"quote":157483,"diff_pct":-23.4},{"pn":"4MT1400458","name":"VN-GM3545A-FL 外門把","cat":"VN客戶專屬","qty":2170,"actual":59226,"quote":48159,"diff_pct":23.0},{"pn":"4MT1400459","name":"VN-GM3545A-FRK 外門把","cat":"VN客戶專屬","qty":1020,"actual":59546,"quote":46549,"diff_pct":27.9},{"pn":"4MT1400462","name":"VN-GM3545P-FL 外門把","cat":"VN客戶專屬","qty":2910,"actual":73352,"quote":109839,"diff_pct":-33.2},{"pn":"4MT1400463","name":"VN-GM3545P-FRK 外門把","cat":"VN客戶專屬","qty":1020,"actual":74402,"quote":106856,"diff_pct":-30.4},{"pn":"4MT1400464","name":"VN-GM3545P-RL 外門把","cat":"VN客戶專屬","qty":510,"actual":78304,"quote":113712,"diff_pct":-31.1},{"pn":"4MT1400465","name":"VN-GM3545P-RR 外門把","cat":"VN客戶專屬","qty":510,"actual":78203,"quote":111923,"diff_pct":-30.1},{"pn":"4MT1400466","name":"VN-TY3246MA-FL 外門把","cat":"VN客戶專屬","qty":5130,"actual":63341,"quote":74338,"diff_pct":-14.8},{"pn":"4MT1400468","name":"VN-TY3246A-FL 外門把","cat":"VN客戶專屬","qty":1260,"actual":42156,"quote":43284,"diff_pct":-2.6},{"pn":"4MT1400469","name":"VN-TY3246A-FR 外門把","cat":"VN客戶專屬","qty":8620,"actual":43106,"quote":43284,"diff_pct":-0.4},{"pn":"4MT1400479","name":"74981窗戶扣件GMB524（121A-GMB524A1）","cat":"自製注塑件","qty":990,"actual":10388,"quote":8986,"diff_pct":15.6},{"pn":"4MT1400480","name":"VN-FD2929M-FL内門把","cat":"VN客戶專屬","qty":3070,"actual":49772,"quote":58290,"diff_pct":-14.6},{"pn":"4MT1400481","name":"VN-FD2929M-RL内門把","cat":"VN客戶專屬","qty":300,"actual":51798,"quote":57697,"diff_pct":-10.2},{"pn":"4MT1400482","name":"VN-FD2929M-FR内門把","cat":"VN客戶專屬","qty":1030,"actual":52260,"quote":55214,"diff_pct":-5.4},{"pn":"4MT1400483","name":"VN-FD2929M-RR内門把","cat":"VN客戶專屬","qty":450,"actual":49676,"quote":57897,"diff_pct":-14.2},{"pn":"4MT1400359","name":"SS-CD夹-15球头转15球窝转接架","cat":"自製注塑件","qty":9,"actual":9523,"quote":10119,"diff_pct":-5.9},{"pn":"4MT1400457","name":"VN-GM3545M-RR 外門把","cat":"VN客戶專屬","qty":2310,"actual":121404,"quote":155694,"diff_pct":-22.0},{"pn":"4MT1400484","name":"SS-FSN2 球窝版四爪冷气支架-配SS新螺母","cat":"自製注塑件","qty":5531,"actual":13785,"quote":17987,"diff_pct":-23.4},{"pn":"4MT1400490","name":"902-404 螺丝塞子_越南版","cat":"自製注塑件","qty":8000,"actual":2072,"quote":3536,"diff_pct":-41.4},{"pn":"4MT1400471","name":"VN-TY3246S-FR 外門把","cat":"VN客戶專屬","qty":670,"actual":46555,"quote":44219,"diff_pct":5.3},{"pn":"4CD0600001","name":"MRQTG-15-UB摩托车Qi2充电夹具+15MM球头_25W","cat":"自製注塑件","qty":941,"actual":336546,"quote":305955,"diff_pct":10.0},{"pn":"4MT0200074","name":"SS-MPLT40THKSS-新版不锈钢铁片-爱科思达-来料含外箱-含内袋贴","cat":"自製注塑件","qty":3017,"actual":10742,"quote":11912,"diff_pct":-9.8},{"pn":"4QT9900256","name":"SS-高端车载杯架-装饰盖包胶","cat":"自製注塑件","qty":4800,"actual":7685,"quote":6715,"diff_pct":14.4},{"pn":"4AA9900030","name":"SS B20AMPS-UB-螺絲配件包","cat":"其他","qty":1532,"actual":2493,"quote":3512,"diff_pct":-29.0},{"pn":"4MT0200075","name":"SS-MAGDM-PRO-球窝底座+3M贴RP25","cat":"自製注塑件","qty":1300,"actual":5320,"quote":8114,"diff_pct":-34.4},{"pn":"4MT1400316","name":"SCOSCHE MAGAG铁片球头","cat":"自製注塑件","qty":21454,"actual":6017,"quote":6594,"diff_pct":-8.7},{"pn":"4MT1400495","name":"MRQTG_左翅膀(预埋轴杆)","cat":"自製注塑件","qty":3000,"actual":28450,"quote":28928,"diff_pct":-1.7},{"pn":"4MT1400496","name":"MRQTG_右翅膀(预埋轴杆)","cat":"自製注塑件","qty":3000,"actual":5323,"quote":5934,"diff_pct":-10.3},{"pn":"G4LA000020","name":"91762脚踏车展示架-越南包装","cat":"其他","qty":503,"actual":292547,"quote":283633,"diff_pct":3.1}];
+
+const RATES_ACTUAL = {
+  injection: { labor: 78160, oh: 437000, note: "注塑 (2025實際,含50/50分攤)" },
+  finished:  { labor: 57820, oh: 94500, note: "裝配/包裝/組裝工序 (2025實際)" },
+  laser:     { labor: 60000, oh: 80000,  note: "雷雕加工" },
+  print:     { labor: 70000, oh: 120000, note: "印刷Logo" },
+  simple_pack:{ labor: 50000, oh: 30000, note: "簡易包裝" },
+};
+
+const RATES_TARGET = {
+  injection: { labor: 65000, oh: 360000, note: "注塑 (舊廠水準)" },
+  finished:  { labor: 50000, oh: 80000, note: "裝配/包裝/組裝工序 (目標)" },
+  laser:     { labor: 55000, oh: 60000,  note: "雷雕 (目標)" },
+  print:     { labor: 65000, oh: 95000,  note: "印刷Logo (目標)" },
+  simple_pack:{ labor: 45000, oh: 25000, note: "簡易包裝 (目標)" },
+};
+
+const MACHINES_ACTUAL = {
+  small:  { name: "≤200噸 (主力)", rate: 385000, machines: "MA860 (3) + MA1200 (12) + 直立式 (2) + MA1600 (8) + MA2000 (1) = 26 台" },
+  mid:    { name: "300/360噸 (中大型)", rate: 675000, machines: "MA3000 (1) + MA3600 (1) = 2 台" },
+  large:  { name: "550噸 (超大型)", rate: 900000, machines: "VR550 P ES (1) = 1 台" },
+  none:   { name: "無注塑", rate: 0, machines: "—" },
+};
+const MACHINES_TARGET = {
+  small:  { name: "≤200噸 (主力)", rate: 315000, machines: "MA860 (3) + MA1200 (12) + 直立式 (2) + MA1600 (8) + MA2000 (1) = 26 台" },
+  mid:    { name: "300/360噸 (中大型)", rate: 555000, machines: "MA3000 (1) + MA3600 (1) = 2 台" },
+  large:  { name: "550噸 (超大型)", rate: 745000, machines: "VR550 P ES (1) = 1 台" },
+  none:   { name: "無注塑", rate: 0, machines: "—" },
+};
+
+const RATES_CURRENT = {
+  injection: { labor: 80000, oh: 400000, note: "注塑 (現行 BOM 採用)" },
+  finished:  { labor: 60000, oh: 80000,  note: "裝配/包裝/組裝工序 (現行 BOM 採用)" },
+  laser:     { labor: 60000, oh: 80000,  note: "雷雕 (套裝配率)" },
+  print:     { labor: 60000, oh: 80000,  note: "印刷 (套裝配率)" },
+  simple_pack:{ labor: 60000, oh: 80000, note: "簡易包裝 (套裝配率)" },
+};
+const MACHINES_CURRENT = {
+  small:  { name: "≤200噸 (主力)", rate: 400000, machines: "MA860 (3) + MA1200 (12) + 直立式 (2) + MA1600 (8) + MA2000 (1) = 26 台" },
+  mid:    { name: "300/360噸 (中大型)", rate: 400000, machines: "MA3000 (1) + MA3600 (1) = 2 台" },
+  large:  { name: "550噸 (超大型)", rate: 400000, machines: "VR550 P ES (1) = 1 台" },
+  none:   { name: "無注塑", rate: 0, machines: "—" },
+};
+
+let MODE = "current";
+let RATES = JSON.parse(JSON.stringify(RATES_CURRENT));
+let MACHINES = JSON.parse(JSON.stringify(MACHINES_CURRENT));
+const ASSEMBLY_LABOR_ACTUAL = 57820, ASSEMBLY_OH_ACTUAL = 150000;
+const ASSEMBLY_LABOR_TARGET = 50000, ASSEMBLY_OH_TARGET = 115000;
+let MARGIN = 20;
+let FX = 780;
+
+// Mode Switch
+function setMode(mode) {
+  MODE = mode;
+  document.getElementById("m_current").classList.toggle("active", mode === "current");
+  document.getElementById("m_actual").classList.toggle("active", mode === "actual");
+  document.getElementById("m_target").classList.toggle("active", mode === "target");
+  document.getElementById("result_box").classList.toggle("target-mode", mode === "target");
+  document.getElementById("result_box").classList.toggle("current-mode", mode === "current");
+  const modeLabels = { current: "現行模式", actual: "實際模式", target: "目標模式" };
+  document.getElementById("r_mode_label").textContent = `(${modeLabels[mode]} + ${MARGIN}% 毛利)`;
+  const modeInfo = {
+    current: "現行 BOM 採用率：注塑 工資80k + 製費400k｜裝配 工資60k + 製費80k。沿用您廠內現有報價基礎。",
+    actual: "2025 工資費用率表實際值 (已含 50/50 分攤)：注塑 製費437k、裝配 製費94.5k。反映真實成本。",
+    target: "舊廠水準 / 滿載 + 精實後合理值：注塑 360k @ 160T (基準)。用於策略性報價爭取訂單。"
+  };
+  document.getElementById("mode_info").textContent = modeInfo[mode];
+  if (mode === "current") {
+    RATES = JSON.parse(JSON.stringify(RATES_CURRENT));
+    MACHINES = JSON.parse(JSON.stringify(MACHINES_CURRENT));
+  } else if (mode === "actual") {
+    RATES = JSON.parse(JSON.stringify(RATES_ACTUAL));
+    MACHINES = JSON.parse(JSON.stringify(MACHINES_ACTUAL));
+  } else {
+    RATES = JSON.parse(JSON.stringify(RATES_TARGET));
+    MACHINES = JSON.parse(JSON.stringify(MACHINES_TARGET));
+  }
+  renderRates();
+  renderMachines();
+  calcQuote();
+  renderAudit();
+}
+
+// Tab switching
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("panel-" + t.dataset.tab).classList.add("active");
+    if (t.dataset.tab === "audit") renderAudit();
+    if (t.dataset.tab === "sens") renderSens();
+  });
+});
+
+function fmt(n) { return Math.round(n).toLocaleString(); }
+
+// 通用計算函數（給定 rates 與 machines）
+function computeCost(cat, mat, loss, machineKey, cycle, cavity, asmSec, yieldRate, setup, qty, tool, toolN, rates, machines, asmLabor, asmOh) {
+  const perPartSec = cavity > 0 ? cycle / cavity : 0;
+  let injCost = 0, useAsmLabor = asmLabor, useAsmOh = asmOh;
+  let injRateFull = 0;
+
+  if (cat === "injection") {
+    // 注塑工序 = 注塑工資率 (rates.injection.labor) + 機台製費率 (machines[tier].rate)
+    const injLabor = (rates.injection && rates.injection.labor) || 0;
+    const injOh = (machines[machineKey] && machines[machineKey].rate) || 0;
+    injRateFull = injLabor + injOh;
+    injCost = (perPartSec / 3600) * injRateFull;
+  } else {
+    const r = rates[cat];
+    useAsmLabor = r.labor; useAsmOh = r.oh;
+  }
+  const matCost = mat * (1 + loss);
+  const asmCost = (asmSec / 3600) * (useAsmLabor + useAsmOh);
+  const setupCost = cat === "injection" && qty > 0 ? (setup * (machines[machineKey].rate || 0)) / qty : 0;
+  const toolCost = toolN > 0 ? tool / toolN : 0;
+  const subtotal = matCost + injCost + asmCost + setupCost + toolCost;
+  const yieldAdjusted = yieldRate > 0 ? subtotal / yieldRate : subtotal;
+  const quote = yieldAdjusted / (1 - MARGIN / 100);
+  return { matCost, injCost, asmCost, setupCost, toolCost, subtotal, yieldAdjusted, quote, perPartSec, injRate: injRateFull, asmLabor: useAsmLabor, asmOh: useAsmOh };
+}
+
+function calcQuote() {
+  const cat = document.getElementById("c_cat").value;
+  const mat = +document.getElementById("c_mat").value || 0;
+  const loss = (+document.getElementById("c_loss").value || 0) / 100;
+  const machineKey = document.getElementById("c_machine").value;
+  const cycle = +document.getElementById("c_cycle").value || 0;
+  const cavity = +document.getElementById("c_cavity").value || 1;
+  const asmSec = +document.getElementById("c_asm_sec").value || 0;
+  const yieldRate = (+document.getElementById("c_yield").value || 100) / 100;
+  const setup = +document.getElementById("c_setup").value || 0;
+  const qty = +document.getElementById("c_qty").value || 1;
+  const tool = +document.getElementById("c_tool").value || 0;
+  const toolN = +document.getElementById("c_tool_n").value || 1;
+
+  // 主要結果用「即時 RATES/MACHINES」(反映編輯)
+  const res = computeCost(cat, mat, loss, machineKey, cycle, cavity, asmSec, yieldRate, setup, qty, tool, toolN, RATES, MACHINES, RATES.finished.labor, RATES.finished.oh);
+  // 三模式對比用各自的資料庫
+  const resC = computeCost(cat, mat, loss, machineKey, cycle, cavity, asmSec, yieldRate, setup, qty, tool, toolN, RATES_CURRENT, MACHINES_CURRENT, RATES_CURRENT.finished.labor, RATES_CURRENT.finished.oh);
+  const resA = computeCost(cat, mat, loss, machineKey, cycle, cavity, asmSec, yieldRate, setup, qty, tool, toolN, RATES_ACTUAL, MACHINES_ACTUAL, RATES_ACTUAL.finished.labor, RATES_ACTUAL.finished.oh);
+  const resT = computeCost(cat, mat, loss, machineKey, cycle, cavity, asmSec, yieldRate, setup, qty, tool, toolN, RATES_TARGET, MACHINES_TARGET, RATES_TARGET.finished.labor, RATES_TARGET.finished.oh);
+  const yieldExtra = res.yieldAdjusted - res.subtotal;
+
+  document.getElementById("c_per_part_sec").textContent = res.perPartSec.toFixed(2);
+  document.getElementById("r_mat").textContent = fmt(res.matCost);
+  document.getElementById("r_mat_sub").textContent = `${mat.toLocaleString()} × ${(1+loss).toFixed(2)}`;
+  document.getElementById("r_inj").textContent = fmt(res.injCost);
+  document.getElementById("r_inj_sub").textContent = cat === "injection" ? `${res.perPartSec.toFixed(1)}秒 × ${res.injRate.toLocaleString()}/hr` : "(非注塑)";
+  document.getElementById("r_asm").textContent = fmt(res.asmCost);
+  document.getElementById("r_asm_sub").textContent = `${asmSec}秒 × ${(res.asmLabor+res.asmOh).toLocaleString()}/hr`;
+  document.getElementById("r_setup").textContent = fmt(res.setupCost);
+  document.getElementById("r_setup_sub").textContent = cat === "injection" ? `${setup}hr ÷ ${qty.toLocaleString()}件` : "(非注塑)";
+  document.getElementById("r_tool").textContent = fmt(res.toolCost);
+  document.getElementById("r_yield").textContent = fmt(yieldExtra);
+  document.getElementById("r_yield_sub").textContent = `良率 ${(yieldRate*100).toFixed(1)}%`;
+  document.getElementById("r_total").textContent = fmt(res.yieldAdjusted);
+  document.getElementById("r_quote").textContent = fmt(res.quote);
+  document.getElementById("r_profit").textContent = fmt(res.quote - res.yieldAdjusted);
+  document.getElementById("r_twd").textContent = (res.quote / FX).toFixed(2);
+
+  // Compare box
+  // 三模式報價對比
+  document.getElementById("cmp_current").textContent = fmt(resC.quote);
+  document.getElementById("cmp_actual").textContent = fmt(resA.quote);
+  document.getElementById("cmp_target").textContent = fmt(resT.quote);
+  document.getElementById("cmp_diff").innerHTML = `現行→實際 差 <strong>${fmt(resA.quote - resC.quote)}</strong> VND (<strong>${resC.quote>0?((resA.quote - resC.quote)/resC.quote*100).toFixed(1):0}%</strong>)　|　現行→目標 差 <strong>${fmt(resT.quote - resC.quote)}</strong> VND (<strong>${resC.quote>0?((resT.quote - resC.quote)/resC.quote*100).toFixed(1):0}%</strong>)`;
+
+  // Rate display
+  let rateHtml = "";
+  if (cat === "injection") {
+    const m = MACHINES[machineKey];
+    rateHtml = `
+      <div><strong>${RATES[cat].note}</strong></div>
+      <div style="margin-top:6px; font-size:13px;">
+        <strong>注塑機台</strong>：${m.name} (${m.machines})<br>
+        　機時費率 <strong>${m.rate.toLocaleString()}</strong> VND/hr
+      </div>
+      <div style="margin-top:6px; font-size:13px;">
+        <strong>裝配</strong>：人工 ${res.asmLabor.toLocaleString()} + 製費 ${res.asmOh.toLocaleString()} = <strong>${(res.asmLabor+res.asmOh).toLocaleString()}</strong> VND/hr
+      </div>`;
+  } else {
+    rateHtml = `<div><strong>${RATES[cat].note}</strong></div><div style="margin-top:6px;">人工 ${RATES[cat].labor.toLocaleString()} + 製費 ${RATES[cat].oh.toLocaleString()} = <strong>${(RATES[cat].labor+RATES[cat].oh).toLocaleString()}</strong> VND/hr</div>`;
+  }
+  document.getElementById("rate_display").innerHTML = rateHtml;
+
+  // Advisor
+  const adv = document.getElementById("cost_advisor");
+  if (cat === "injection" && qty < 1000 && setup > 1) {
+    adv.classList.add("show");
+    adv.innerHTML = `⚠️ 小批量警示：批量 ${qty.toLocaleString()} 件 + 換模 ${setup}hr → 每件多 <strong>${fmt(res.setupCost)}</strong> VND (佔 ${(res.setupCost/res.yieldAdjusted*100).toFixed(0)}%)。建議協商最小起訂量。`;
+  } else if (cat === "injection" && cavity === 1 && cycle > 30) {
+    adv.classList.add("show");
+    adv.innerHTML = `💡 提案：成型周期 ${cycle}秒 × 1穴較慢。若改 2 穴模可降約一半注塑成本。`;
+  } else {
+    adv.classList.remove("show");
+  }
+}
+
+["c_cat","c_mat","c_loss","c_machine","c_cycle","c_cavity","c_asm_sec","c_yield","c_setup","c_qty","c_tool","c_tool_n"].forEach(id => document.getElementById(id).addEventListener("input", calcQuote));
+
+// ============== TAB 2: Audit ==============
+function classifyRisk(d) {
+  if (d > 20) return { tag: "🔴嚴重虧損", cls: "tag-red", key: "loss" };
+  if (d > 0)  return { tag: "🟠虧損", cls: "tag-red", key: "loss" };
+  if (d > -20) return { tag: "🟢合理", cls: "tag-green", key: "normal" };
+  if (d > -30) return { tag: "🟡溢價20-30%", cls: "tag-yellow", key: "over20" };
+  return { tag: "🟠嚴重溢價>30%", cls: "tag-orange", key: "over30" };
+}
+function getCats() { return [...new Set(PARTS.map(p => p.cat))].sort(); }
+function fillCatFilter() {
+  const sel = document.getElementById("f_cat");
+  sel.innerHTML = '<option value="">全部</option>' + getCats().map(c => `<option value="${c}">${c}</option>`).join("");
+}
+function renderAudit() {
+  const q = document.getElementById("f_search").value.toLowerCase();
+  const cat = document.getElementById("f_cat").value;
+  const risk = document.getElementById("f_risk").value;
+  const filtered = PARTS.filter(p => {
+    if (cat && p.cat !== cat) return false;
+    if (q && !(p.pn.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))) return false;
+    const r = classifyRisk(p.diff_pct);
+    if (risk && r.key !== risk) return false;
+    return true;
+  });
+  const loss = filtered.filter(p => p.diff_pct > 0).length;
+  const over = filtered.filter(p => p.diff_pct < -30).length;
+  const sumActual = filtered.reduce((s,p) => s + p.actual * p.qty, 0);
+  const sumQuote = filtered.reduce((s,p) => s + p.quote * p.qty, 0);
+  document.getElementById("audit_summary").innerHTML = `
+    <div>顯示 <strong>${filtered.length}</strong> / ${PARTS.length}</div>
+    <div>虧損料號 <strong style="color:var(--red);">${loss}</strong></div>
+    <div>嚴重溢價 <strong style="color:var(--orange);">${over}</strong></div>
+    <div>實際成本 <strong>${(sumActual/1e9).toFixed(2)}</strong> 億 VND</div>
+    <div>報價金額 <strong>${(sumQuote/1e9).toFixed(2)}</strong> 億 VND</div>
+  `;
+  filtered.sort((a,b) => {
+    const ra = a.diff_pct > 0 ? 1 : 0, rb = b.diff_pct > 0 ? 1 : 0;
+    if (ra !== rb) return rb - ra;
+    if (ra === 1) return b.diff_pct - a.diff_pct;
+    return a.diff_pct - b.diff_pct;
+  });
+  const tbody = document.querySelector("#audit_table tbody");
+  tbody.innerHTML = filtered.slice(0, 500).map(p => {
+    const r = classifyRisk(p.diff_pct);
+    const suggested = Math.round(p.actual / (1 - MARGIN / 100));
+    return `<tr>
+      <td><strong>${p.pn}</strong></td>
+      <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${p.name}">${p.name}</td>
+      <td><span class="tag tag-blue">${p.cat}</span></td>
+      <td class="num">${p.qty.toLocaleString()}</td>
+      <td class="num">${p.actual.toLocaleString()}</td>
+      <td class="num">${p.quote.toLocaleString()}</td>
+      <td class="num" style="color:${p.diff_pct>0?'var(--red)':p.diff_pct<-30?'var(--orange)':'inherit'};font-weight:600;">${p.diff_pct.toFixed(1)}%</td>
+      <td class="num"><strong>${suggested.toLocaleString()}</strong></td>
+      <td><span class="tag ${r.cls}">${r.tag}</span></td>
+    </tr>`;
+  }).join("");
+  if (filtered.length > 500) tbody.innerHTML += `<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:10px;">資料過多，僅顯示前 500 筆 (共 ${filtered.length})</td></tr>`;
+}
+["f_search","f_cat","f_risk"].forEach(id => document.getElementById(id).addEventListener("input", renderAudit));
+function resetAudit() {
+  document.getElementById("f_search").value = "";
+  document.getElementById("f_cat").value = "";
+  document.getElementById("f_risk").value = "";
+  renderAudit();
+}
+
+// ============== TAB 3: Rates ==============
+const CATEGORY_LABELS = {
+  injection: "① 注塑",
+  finished: "② 裝配/包裝/組裝工序",
+  laser: "③ 雷雕加工",
+  print: "④ 印刷Logo",
+  simple_pack: "⑤ 簡易包裝"
+};
+const TIER_LABELS = {
+  small: "≤200噸 (主力)",
+  mid: "300/360噸",
+  large: "550噸"
+};
+
+function syncModeFromSrc() {
+  if (MODE === "current") { RATES = JSON.parse(JSON.stringify(RATES_CURRENT)); MACHINES = JSON.parse(JSON.stringify(MACHINES_CURRENT)); }
+  else if (MODE === "actual") { RATES = JSON.parse(JSON.stringify(RATES_ACTUAL)); MACHINES = JSON.parse(JSON.stringify(MACHINES_ACTUAL)); }
+  else { RATES = JSON.parse(JSON.stringify(RATES_TARGET)); MACHINES = JSON.parse(JSON.stringify(MACHINES_TARGET)); }
+}
+
+function renderRates() {
+  // === A. 工資率 (5 個類別) ===
+  const lrows = document.getElementById("labor_rate_rows");
+  if (lrows) {
+    lrows.innerHTML = Object.keys(RATES).map(k => {
+      const cur = RATES_CURRENT[k].labor, act = RATES_ACTUAL[k].labor, tgt = RATES_TARGET[k].labor;
+      const activeVal = MODE === "current" ? cur : (MODE === "actual" ? act : tgt);
+      return `<div class="rate-row" style="grid-template-columns: 2fr 1.2fr 1.2fr;">
+        <div><strong>${CATEGORY_LABELS[k]}</strong></div>
+        <div style="display:flex; gap:4px;">
+          <input type="number" data-cat="${k}" data-fld="labor" data-mset="current" value="${cur}" min="0" step="1000" title="現行模式" style="font-size:12px; color:var(--orange); ${MODE==='current'?'border-color:var(--orange);font-weight:700;':''}">
+          <input type="number" data-cat="${k}" data-fld="labor" data-mset="actual" value="${act}" min="0" step="1000" title="實際模式" style="font-size:12px; ${MODE==='actual'?'border-color:var(--primary);font-weight:700;':''}">
+          <input type="number" data-cat="${k}" data-fld="labor" data-mset="target" value="${tgt}" min="0" step="1000" title="目標模式" style="font-size:12px; color:var(--teal); ${MODE==='target'?'border-color:var(--teal);font-weight:700;':''}">
+        </div>
+        <div style="font-size:11px;color:var(--muted);">三欄: 現行/實際/目標</div>
+      </div>`;
+    }).join("");
+    attachRateListener(lrows);
+  }
+
+  // === B-1. 注塑製費率 (按機台級距) ===
+  const mrows = document.getElementById("oh_machine_rows");
+  if (mrows) {
+    const suggests = {
+      small: "26 台主力 (MA860/1200/1600/2000 + 直立)",
+      mid: "2 台 (MA3000 + MA3600)",
+      large: "1 台 (VR550 P ES)"
+    };
+    mrows.innerHTML = ["small","mid","large"].map(tier => {
+      const cur = MACHINES_CURRENT[tier].rate, act = MACHINES_ACTUAL[tier].rate, tgt = MACHINES_TARGET[tier].rate;
+      return `<div class="rate-row" style="grid-template-columns: 1.5fr 1.4fr 1.2fr 1.5fr;">
+        <div><strong>${TIER_LABELS[tier]}</strong></div>
+        <div style="font-size:12px;color:var(--muted);">${suggests[tier]}</div>
+        <div style="display:flex; gap:4px;">
+          <input type="number" data-tier="${tier}" data-mset="current" value="${cur}" min="0" step="10000" title="現行" style="font-size:12px; color:var(--orange); ${MODE==='current'?'border-color:var(--orange);font-weight:700;':''}">
+          <input type="number" data-tier="${tier}" data-mset="actual" value="${act}" min="0" step="10000" title="實際" style="font-size:12px; ${MODE==='actual'?'border-color:var(--primary);font-weight:700;':''}">
+          <input type="number" data-tier="${tier}" data-mset="target" value="${tgt}" min="0" step="10000" title="目標" style="font-size:12px; color:var(--teal); ${MODE==='target'?'border-color:var(--teal);font-weight:700;':''}">
+        </div>
+        <div style="font-size:11px;color:var(--muted);">三欄: 現行/實際/目標</div>
+      </div>`;
+    }).join("");
+    attachMachineListener(mrows);
+  }
+
+  // === B-2. 其他工序製費率 (4 類別: 裝配/雷雕/印刷/簡易包裝；注塑不在此) ===
+  const orows = document.getElementById("oh_other_rows");
+  if (orows) {
+    const others = ["finished","laser","print","simple_pack"];
+    orows.innerHTML = others.map(k => {
+      const cur = RATES_CURRENT[k].oh, act = RATES_ACTUAL[k].oh, tgt = RATES_TARGET[k].oh;
+      return `<div class="rate-row" style="grid-template-columns: 2fr 1.2fr 1.2fr;">
+        <div><strong>${CATEGORY_LABELS[k]}</strong></div>
+        <div style="display:flex; gap:4px;">
+          <input type="number" data-cat="${k}" data-fld="oh" data-mset="current" value="${cur}" min="0" step="1000" title="現行" style="font-size:12px; color:var(--orange); ${MODE==='current'?'border-color:var(--orange);font-weight:700;':''}">
+          <input type="number" data-cat="${k}" data-fld="oh" data-mset="actual" value="${act}" min="0" step="1000" title="實際" style="font-size:12px; ${MODE==='actual'?'border-color:var(--primary);font-weight:700;':''}">
+          <input type="number" data-cat="${k}" data-fld="oh" data-mset="target" value="${tgt}" min="0" step="1000" title="目標" style="font-size:12px; color:var(--teal); ${MODE==='target'?'border-color:var(--teal);font-weight:700;':''}">
+        </div>
+        <div style="font-size:11px;color:var(--muted);">三欄: 現行/實際/目標</div>
+      </div>`;
+    }).join("");
+    attachRateListener(orows);
+  }
+
+  // === C. 合計預覽 ===
+  renderSumPreview();
+}
+
+function attachRateListener(container) {
+  container.querySelectorAll("input").forEach(i => {
+    i.addEventListener("input", (e) => {
+      const cat = e.target.dataset.cat, fld = e.target.dataset.fld;
+      const mset = e.target.dataset.mset;
+      const v = +e.target.value || 0;
+      let src;
+      if (mset === "current") src = RATES_CURRENT;
+      else if (mset === "actual") src = RATES_ACTUAL;
+      else src = RATES_TARGET;
+      src[cat][fld] = v;
+      syncModeFromSrc();
+      renderSumPreview();
+      calcQuote();
+    });
+  });
+}
+
+function attachMachineListener(container) {
+  container.querySelectorAll("input").forEach(i => {
+    i.addEventListener("input", (e) => {
+      const tier = e.target.dataset.tier;
+      const mset = e.target.dataset.mset;
+      const v = +e.target.value || 0;
+      let src;
+      if (mset === "current") src = MACHINES_CURRENT;
+      else if (mset === "actual") src = MACHINES_ACTUAL;
+      else src = MACHINES_TARGET;
+      src[tier].rate = v;
+      syncModeFromSrc();
+      renderSumPreview();
+      calcQuote();
+    });
+  });
+}
+
+function renderSumPreview() {
+  const div = document.getElementById("sum_preview");
+  if (!div) return;
+  const modeLbl = MODE === "current" ? "現行" : (MODE === "actual" ? "實際" : "目標");
+  let html = `<table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead><tr style="background:var(--bg);">
+      <th style="padding:8px;text-align:left;">工序</th>
+      <th style="padding:8px;text-align:right;">人工</th>
+      <th style="padding:8px;text-align:right;">製費</th>
+      <th style="padding:8px;text-align:right;">合計 (套用率)</th>
+    </tr></thead><tbody>`;
+  // 注塑 三級距
+  ["small","mid","large"].forEach(tier => {
+    const lab = RATES.injection.labor, oh = MACHINES[tier].rate;
+    html += `<tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:6px 8px;">注塑 (${TIER_LABELS[tier]})</td>
+      <td style="padding:6px 8px;text-align:right;">${lab.toLocaleString()}</td>
+      <td style="padding:6px 8px;text-align:right;">${oh.toLocaleString()}</td>
+      <td style="padding:6px 8px;text-align:right;"><strong>${(lab+oh).toLocaleString()}</strong></td>
+    </tr>`;
+  });
+  // 其他 4 類
+  ["finished","laser","print","simple_pack"].forEach(k => {
+    const r = RATES[k];
+    html += `<tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:6px 8px;">${CATEGORY_LABELS[k]}</td>
+      <td style="padding:6px 8px;text-align:right;">${r.labor.toLocaleString()}</td>
+      <td style="padding:6px 8px;text-align:right;">${r.oh.toLocaleString()}</td>
+      <td style="padding:6px 8px;text-align:right;"><strong>${(r.labor+r.oh).toLocaleString()}</strong></td>
+    </tr>`;
+  });
+  html += `</tbody></table><div style="font-size:12px;color:var(--muted);margin-top:8px;">目前 <strong style="color:${MODE==='current'?'var(--orange)':(MODE==='actual'?'var(--primary)':'var(--teal)')};">${modeLbl}模式</strong> 套用值</div>`;
+  div.innerHTML = html;
+}
+document.getElementById("p_margin").addEventListener("input", (e) => { MARGIN = +e.target.value || 20; calcQuote(); renderAudit(); setMode(MODE); });
+document.getElementById("p_fx").addEventListener("input", (e) => { FX = +e.target.value || 780; calcQuote(); });
+document.getElementById("p_yield").addEventListener("input", (e) => { document.getElementById("c_yield").value = e.target.value; calcQuote(); });
+
+// ============== TAB 4: Machines ==============
+function renderMachines() { /* 機隊頁面已改為唯讀, 編輯移到 ③ 費率設定 */ }
+
+// ============== TAB 5: Sensitivity ==============
+function calcRateAtHours(baseRate, baseHours, fixedPct, newHours) {
+  // baseRate = (FixedCost / baseHours) + VariableCost
+  // VariableCost is per-hour, stays constant
+  // FixedCost / hour scales inversely with hours
+  const variablePart = baseRate * (1 - fixedPct / 100);
+  const fixedTotal = baseRate * (fixedPct / 100) * baseHours;
+  const newRate = (fixedTotal / newHours) + variablePart;
+  return newRate;
+}
+
+function renderSens() {
+  const baseHours = +document.getElementById("s_base_hours").value || 1756;
+  const baseRate = +document.getElementById("s_base_rate").value || 480000;
+  const fixedPct = +document.getElementById("s_fixed_pct").value || 70;
+  const targetHours = +document.getElementById("s_target_hours").value || 2500;
+  document.getElementById("s_fixed_pct_val").textContent = fixedPct;
+  document.getElementById("s_target_hours_val").textContent = targetHours.toLocaleString();
+
+  const newRate = calcRateAtHours(baseRate, baseHours, fixedPct, targetHours);
+  const fixedHourly = baseRate * (fixedPct / 100);
+  const variableHourly = baseRate * (1 - fixedPct / 100);
+  const newFixedHourly = (fixedHourly * baseHours) / targetHours;
+
+  document.getElementById("sens_base").textContent = baseRate.toLocaleString();
+  document.getElementById("sens_base_sub").textContent = `@ ${baseHours.toLocaleString()} hr/yr`;
+  document.getElementById("sens_new").textContent = Math.round(newRate).toLocaleString();
+  document.getElementById("sens_new_sub").textContent = `@ ${targetHours.toLocaleString()} hr/yr`;
+
+  const diff = baseRate - newRate;
+  const diffPct = diff / baseRate * 100;
+  document.getElementById("sens_diff").innerHTML = `稼動率從 ${baseHours.toLocaleString()} → ${targetHours.toLocaleString()} hr/yr/台 (提升 <strong>${(((targetHours-baseHours)/baseHours)*100).toFixed(0)}%</strong>)，費率降 <strong>${Math.round(diff).toLocaleString()}</strong> VND/hr (<strong>${diffPct.toFixed(1)}%</strong>) → 報價可降約 ${diffPct.toFixed(0)}% 仍維持毛利`;
+  document.getElementById("sens_breakdown").innerHTML = `
+    費率拆解：
+    <br>• 固定費用 (${fixedPct}%)：${Math.round(fixedHourly).toLocaleString()} VND/hr (基準) → ${Math.round(newFixedHourly).toLocaleString()} VND/hr (新稼動率)
+    <br>• 變動費用 (${100-fixedPct}%)：${Math.round(variableHourly).toLocaleString()} VND/hr (不變)
+  `;
+
+  // Scenarios
+  const scenarios = [
+    ["維持現狀", 1756, "目前實際"],
+    ["單班滿載", 2000, "+14% 工時"],
+    ["舊廠水準", 2680, "+53% 工時"],
+    ["雙班半載", 3000, "+71% 工時"],
+    ["雙班滿載", 4000, "+128% 工時"],
+  ];
+  document.getElementById("sens_scenarios").innerHTML = scenarios.map(([n,h,d]) => {
+    const r = calcRateAtHours(baseRate, baseHours, fixedPct, h);
+    const dp = (baseRate - r) / baseRate * 100;
+    return `<div class="sens-grid">
+      <div><strong>${n}</strong></div>
+      <div class="sens-bar-bg"><div class="sens-bar-fill" style="width:${Math.min(100, h/40)}%;"></div></div>
+      <div class="num" style="font-weight:600;">${Math.round(r).toLocaleString()} <span style="color:var(--green);font-size:11px;">${dp>0?'-':'+'}${Math.abs(dp).toFixed(0)}%</span></div>
+    </div>`;
+  }).join("");
+
+  // Curve (text-based)
+  const curve = [];
+  for (let h = 1000; h <= 5000; h += 500) {
+    const r = calcRateAtHours(baseRate, baseHours, fixedPct, h);
+    curve.push([h, r]);
+  }
+  const maxR = Math.max(...curve.map(c => c[1]));
+  const minR = Math.min(...curve.map(c => c[1]));
+  document.getElementById("sens_curve").innerHTML = curve.map(([h, r]) => {
+    const w = ((maxR - r) / (maxR - minR)) * 100;
+    const isCurrent = Math.abs(h - baseHours) < 250;
+    return `<div class="sens-grid" style="margin: 2px 0;">
+      <div style="font-size:12px;${isCurrent?'color:var(--red);font-weight:700;':''}">${h.toLocaleString()}hr</div>
+      <div class="sens-bar-bg">
+        <div class="sens-bar-fill" style="width:${100-w}%;"></div>
+        ${isCurrent ? '<div class="sens-bar-current" style="left:'+(100-w)+'%;"></div>' : ''}
+      </div>
+      <div class="num" style="font-size:12px;${isCurrent?'color:var(--red);font-weight:700;':''}">${Math.round(r/1000)}k</div>
+    </div>`;
+  }).join("");
+}
+["s_base_hours","s_base_rate","s_fixed_pct","s_target_hours"].forEach(id => document.getElementById(id).addEventListener("input", renderSens));
+
+
+// ============== BOM MODE ==============
+let CALC_MODE = "simple";
+let BOM_MADE = [];
+let BOM_BUY = [];
+let BOM_OP = [];
+
+function setCalcMode(mode) {
+  CALC_MODE = mode;
+  document.querySelectorAll(".calc-mode-btn").forEach(b => b.classList.toggle("active", b.dataset.cmode === mode));
+  document.getElementById("calc-simple-panel").classList.toggle("active", mode === "simple");
+  document.getElementById("calc-bom-panel").classList.toggle("active", mode === "bom");
+  calcQuote();
+}
+
+function genId() { return Math.random().toString(36).substr(2, 6); }
+
+function addBomMade(d) {
+  d = d || { pn:"", name:"", machine:"small", cycle:23, cavity:1, weight:3.0, material:"PC+ABS", mat_price:60, sprue:10, loss:3, qty:1 };
+  BOM_MADE.push({ ...d, id: genId() });
+  renderBomMade(); calcQuote();
+}
+function addBomBuy(d) {
+  d = d || { pn:"", name:"", price:1000, loss:3, qty:1 };
+  BOM_BUY.push({ ...d, id: genId() });
+  renderBomBuy(); calcQuote();
+}
+function addBomOp(d) {
+  d = d || { name:"組裝", secs:30, cat:"assembly" };
+  BOM_OP.push({ ...d, id: genId() });
+  renderBomOp(); calcQuote();
+}
+function delBomMade(id) { BOM_MADE = BOM_MADE.filter(r => r.id !== id); renderBomMade(); calcQuote(); }
+function delBomBuy(id) { BOM_BUY = BOM_BUY.filter(r => r.id !== id); renderBomBuy(); calcQuote(); }
+function delBomOp(id) { BOM_OP = BOM_OP.filter(r => r.id !== id); renderBomOp(); calcQuote(); }
+
+function getMachineRate(key) { return MACHINES[key] ? MACHINES[key].rate : 0; }
+function getOpRate(cat) {
+  // 組裝/包裝 → 套用 RATES.finished (裝配/包裝/組裝工序)
+  // 雷雕/印刷/簡易包裝 → 套用對應 RATES
+  if (cat === "assembly" || cat === "packaging") return RATES.finished.labor + RATES.finished.oh;
+  if (cat === "laser") return RATES.laser.labor + RATES.laser.oh;
+  if (cat === "print") return RATES.print.labor + RATES.print.oh;
+  if (cat === "simple_pack") return RATES.simple_pack.labor + RATES.simple_pack.oh;
+  return RATES.finished.labor + RATES.finished.oh;
+}
+
+const MATERIAL_PRICES = {
+  "PC": 65, "ABS": 55, "PC+ABS": 60, "PA": 85, "POM": 80,
+  "PP": 35, "PE": 32, "TPE": 75, "TPR": 70, "PMMA": 60, "自訂": null
+};
+function getInjectionLaborRate() {
+  // 注塑工資率
+  return RATES.injection.labor || 80000;
+}
+function renderBomMade() {
+  const tbody = document.getElementById("bom-made-tbody");
+  if (!tbody) return;
+  const laborRate = getInjectionLaborRate();
+  tbody.innerHTML = BOM_MADE.map(r => {
+    const perPartSec = r.cavity > 0 ? r.cycle / r.cavity : 0;
+    const machineRate = getMachineRate(r.machine);
+    const matCost = (r.weight || 0) * (r.mat_price || 0) * (1 + (r.sprue || 0) / 100) * (1 + (r.loss || 0) / 100);
+    const laborCost = (perPartSec / 3600) * laborRate;
+    const ohCost = (perPartSec / 3600) * machineRate;
+    const subtotal = (matCost + laborCost + ohCost) * (r.qty || 1);
+    const matOptions = Object.keys(MATERIAL_PRICES).map(m =>
+      `<option value="${m}" ${r.material===m?"selected":""}>${m}</option>`).join("");
+    return `<tr class="bom-type-made">
+      <td><input value="${r.pn}" onchange="updateMade('${r.id}','pn',this.value)"></td>
+      <td><input value="${r.name}" onchange="updateMade('${r.id}','name',this.value)"></td>
+      <td><select onchange="updateMade('${r.id}','machine',this.value)">
+        <option value="small" ${r.machine==="small"?"selected":""}>≤200T</option>
+        <option value="mid" ${r.machine==="mid"?"selected":""}>300/360T</option>
+        <option value="large" ${r.machine==="large"?"selected":""}>550T</option>
+      </select></td>
+      <td><input type="number" value="${r.cycle}" step="0.5" onchange="updateMade('${r.id}','cycle',+this.value)"></td>
+      <td><input type="number" value="${r.cavity}" min="1" onchange="updateMade('${r.id}','cavity',+this.value)"></td>
+      <td><input type="number" value="${r.weight}" min="0" step="0.1" onchange="updateMade('${r.id}','weight',+this.value)" title="零件單重(g)"></td>
+      <td><select onchange="updateMadeMaterial('${r.id}',this.value)" title="材料種類">${matOptions}</select></td>
+      <td><input type="number" value="${r.mat_price}" min="0" step="1" onchange="updateMade('${r.id}','mat_price',+this.value)" title="VND/g"></td>
+      <td><input type="number" value="${r.sprue}" min="0" max="50" step="1" onchange="updateMade('${r.id}','sprue',+this.value)" title="水口 %"></td>
+      <td><input type="number" value="${r.loss||3}" min="0" max="20" step="0.5" onchange="updateMade('${r.id}','loss',+this.value)" title="損耗 %"></td>
+      <td><input type="number" value="${r.qty}" step="0.1" onchange="updateMade('${r.id}','qty',+this.value)"></td>
+      <td class="num">
+        <strong>${fmt(subtotal)}</strong>
+        <div style="font-size:10px;color:var(--muted);">料${fmt(matCost*(r.qty||1))} 工${fmt(laborCost*(r.qty||1))} 費${fmt(ohCost*(r.qty||1))}</div>
+      </td>
+      <td><button class="bom-del-btn" onclick="delBomMade('${r.id}')">✕</button></td>
+    </tr>`;
+  }).join("");
+  if (BOM_MADE.length === 0) tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; color:var(--muted); padding:10px;">尚無自製件，點上方「+ 新增」加入</td></tr>`;
+}
+function updateMadeMaterial(id, materialName) {
+  const r = BOM_MADE.find(x => x.id === id);
+  if (!r) return;
+  r.material = materialName;
+  if (MATERIAL_PRICES[materialName] !== null && MATERIAL_PRICES[materialName] !== undefined) {
+    r.mat_price = MATERIAL_PRICES[materialName];
+  }
+  renderBomMade(); calcQuote();
+}
+function renderBomBuy() {
+  const tbody = document.getElementById("bom-buy-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = BOM_BUY.map(r => {
+    const subtotal = r.price * (1 + r.loss/100) * r.qty;
+    return `<tr class="bom-type-buy">
+      <td><input value="${r.pn}" onchange="updateBuy('${r.id}','pn',this.value)"></td>
+      <td><input value="${r.name}" onchange="updateBuy('${r.id}','name',this.value)"></td>
+      <td><input type="number" value="${r.price}" min="0" onchange="updateBuy('${r.id}','price',+this.value)"></td>
+      <td><input type="number" value="${r.loss}" min="0" step="0.5" onchange="updateBuy('${r.id}','loss',+this.value)"></td>
+      <td><input type="number" value="${r.qty}" step="0.01" onchange="updateBuy('${r.id}','qty',+this.value)"></td>
+      <td class="num"><strong>${fmt(subtotal)}</strong></td>
+      <td><button class="bom-del-btn" onclick="delBomBuy('${r.id}')">✕</button></td>
+    </tr>`;
+  }).join("");
+  if (BOM_BUY.length === 0) tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:10px;">尚無外購件</td></tr>`;
+}
+function renderBomOp() {
+  const tbody = document.getElementById("bom-op-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = BOM_OP.map(r => {
+    const rate = getOpRate(r.cat);
+    const subtotal = (r.secs / 3600) * rate;
+    return `<tr>
+      <td><input value="${r.name}" onchange="updateOp('${r.id}','name',this.value)"></td>
+      <td><input type="number" value="${r.secs}" step="0.5" onchange="updateOp('${r.id}','secs',+this.value)"></td>
+      <td><select onchange="updateOp('${r.id}','cat',this.value)">
+        <option value="assembly" ${r.cat==="assembly"?"selected":""}>② 組裝 (套裝配率)</option>
+        <option value="packaging" ${r.cat==="packaging"?"selected":""}>② 包裝 (套裝配率)</option>
+        <option value="laser" ${r.cat==="laser"?"selected":""}>③ 雷雕加工</option>
+        <option value="print" ${r.cat==="print"?"selected":""}>④ 印刷</option>
+        <option value="simple_pack" ${r.cat==="simple_pack"?"selected":""}>⑤ 簡易包裝</option>
+      </select></td>
+      <td class="num">${rate.toLocaleString()}</td>
+      <td class="num"><strong>${fmt(subtotal)}</strong></td>
+      <td><button class="bom-del-btn" onclick="delBomOp('${r.id}')">✕</button></td>
+    </tr>`;
+  }).join("");
+  if (BOM_OP.length === 0) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:10px;">尚無工序</td></tr>`;
+}
+function updateMade(id, fld, v) { const r = BOM_MADE.find(x => x.id === id); if (r) { r[fld] = v; renderBomMade(); calcQuote(); } }
+function updateBuy(id, fld, v) { const r = BOM_BUY.find(x => x.id === id); if (r) { r[fld] = v; renderBomBuy(); calcQuote(); } }
+function updateOp(id, fld, v) { const r = BOM_OP.find(x => x.id === id); if (r) { r[fld] = v; renderBomOp(); calcQuote(); } }
+
+function computeBomCostWith(rates, machines) {
+  let madeTotal = 0, buyTotal = 0, opTotal = 0;
+  const ASM_L = rates === RATES_ACTUAL ? 57820 : 50000;
+  const ASM_OH = rates === RATES_ACTUAL ? 150000 : 115000;
+  const INJ_LABOR = rates.injection ? rates.injection.labor : 80000;
+  for (const r of BOM_MADE) {
+    const perPartSec = r.cavity > 0 ? r.cycle / r.cavity : 0;
+    const rate = machines[r.machine] ? machines[r.machine].rate : 0;
+    const matCost = (r.weight || 0) * (r.mat_price || 0) * (1 + (r.sprue || 0) / 100) * (1 + (r.loss || 0) / 100);
+    const laborCost = (perPartSec / 3600) * INJ_LABOR;
+    const ohCost = (perPartSec / 3600) * rate;
+    madeTotal += (matCost + laborCost + ohCost) * (r.qty || 1);
+  }
+  for (const r of BOM_BUY) buyTotal += r.price * (1 + r.loss/100) * r.qty;
+  for (const r of BOM_OP) {
+    let rt = rates.finished.labor + rates.finished.oh;  // assembly/packaging
+    if (r.cat === "laser") rt = rates.laser.labor + rates.laser.oh;
+    else if (r.cat === "print") rt = rates.print.labor + rates.print.oh;
+    else if (r.cat === "simple_pack") rt = rates.simple_pack.labor + rates.simple_pack.oh;
+    opTotal += (r.secs / 3600) * rt;
+  }
+  return { madeTotal, buyTotal, opTotal };
+}
+
+function updateBomTotals() {
+  const c = computeBomCostWith(RATES, MACHINES);
+  const m = document.getElementById("bom-made-total"); if (m) m.textContent = fmt(c.madeTotal);
+  const b = document.getElementById("bom-buy-total"); if (b) b.textContent = fmt(c.buyTotal);
+  const o = document.getElementById("bom-op-total"); if (o) o.textContent = fmt(c.opTotal);
+}
+
+const _origCalcQuote = calcQuote;
+calcQuote = function() {
+  if (CALC_MODE === "simple") { _origCalcQuote(); return; }
+  const yieldRate = (+document.getElementById("b_yield").value || 100) / 100;
+  const qty = +document.getElementById("b_qty").value || 1;
+  const setup = +document.getElementById("b_setup").value || 0;
+  const setupMachineKey = document.getElementById("b_setup_machine").value;
+  const tool = +document.getElementById("b_tool").value || 0;
+  const toolN = +document.getElementById("b_tool_n").value || 1;
+
+  const c = computeBomCostWith(RATES, MACHINES);
+  updateBomTotals();
+  const madeMat = BOM_MADE.reduce((s, r) => s + (r.weight||0) * (r.mat_price||0) * (1 + (r.sprue||0)/100) * (1 + (r.loss||0)/100) * (r.qty||1), 0);
+  const madeLaborOh = c.madeTotal - madeMat;
+  const setupCost = setupMachineKey !== "none" && qty > 0 ? (setup * getMachineRate(setupMachineKey)) / qty : 0;
+  const toolCost = toolN > 0 ? tool / toolN : 0;
+  const subtotal = c.madeTotal + c.buyTotal + c.opTotal + setupCost + toolCost;
+  const yieldAdjusted = yieldRate > 0 ? subtotal / yieldRate : subtotal;
+  const quote = yieldAdjusted / (1 - MARGIN / 100);
+
+  const cA = computeBomCostWith(RATES_ACTUAL, MACHINES_ACTUAL);
+  const setupCostA = setupMachineKey !== "none" && qty > 0 ? (setup * (MACHINES_ACTUAL[setupMachineKey]?.rate || 0)) / qty : 0;
+  const subtotalA = cA.madeTotal + cA.buyTotal + cA.opTotal + setupCostA + toolCost;
+  const quoteA = (yieldRate > 0 ? subtotalA / yieldRate : subtotalA) / (1 - MARGIN / 100);
+
+  const cT = computeBomCostWith(RATES_TARGET, MACHINES_TARGET);
+  const setupCostT = setupMachineKey !== "none" && qty > 0 ? (setup * (MACHINES_TARGET[setupMachineKey]?.rate || 0)) / qty : 0;
+  const subtotalT = cT.madeTotal + cT.buyTotal + cT.opTotal + setupCostT + toolCost;
+  const quoteT = (yieldRate > 0 ? subtotalT / yieldRate : subtotalT) / (1 - MARGIN / 100);
+
+  document.getElementById("r_mat").textContent = fmt(madeMat + c.buyTotal);
+  document.getElementById("r_mat_sub").textContent = `自製${fmt(madeMat)}+外購${fmt(c.buyTotal)}`;
+  document.getElementById("r_inj").textContent = fmt(madeLaborOh);
+  document.getElementById("r_inj_sub").textContent = `自製件機時 (${BOM_MADE.length}項)`;
+  document.getElementById("r_asm").textContent = fmt(c.opTotal);
+  document.getElementById("r_asm_sub").textContent = `工序 ${BOM_OP.length} 項`;
+  document.getElementById("r_setup").textContent = fmt(setupCost);
+  document.getElementById("r_setup_sub").textContent = setupMachineKey !== "none" ? `${setup}hr ÷ ${qty.toLocaleString()}件` : "(無)";
+  document.getElementById("r_tool").textContent = fmt(toolCost);
+  document.getElementById("r_yield").textContent = fmt(yieldAdjusted - subtotal);
+  document.getElementById("r_yield_sub").textContent = `良率 ${(yieldRate*100).toFixed(1)}%`;
+  document.getElementById("r_total").textContent = fmt(yieldAdjusted);
+  document.getElementById("r_quote").textContent = fmt(quote);
+  document.getElementById("r_profit").textContent = fmt(quote - yieldAdjusted);
+  document.getElementById("r_twd").textContent = (quote / FX).toFixed(2);
+
+  // 三模式對比
+  const cC = computeBomCostWith(RATES_CURRENT, MACHINES_CURRENT);
+  const setupCostC = setupMachineKey !== "none" && qty > 0 ? (setup * (MACHINES_CURRENT[setupMachineKey]?.rate || 0)) / qty : 0;
+  const subtotalC = cC.madeTotal + cC.buyTotal + cC.opTotal + setupCostC + toolCost;
+  const quoteC = (yieldRate > 0 ? subtotalC / yieldRate : subtotalC) / (1 - MARGIN / 100);
+  document.getElementById("cmp_current").textContent = fmt(quoteC);
+  document.getElementById("cmp_actual").textContent = fmt(quoteA);
+  document.getElementById("cmp_target").textContent = fmt(quoteT);
+  document.getElementById("cmp_diff").innerHTML = `現行→實際 差 <strong>${fmt(quoteA - quoteC)}</strong> VND (<strong>${quoteC>0?((quoteA - quoteC)/quoteC*100).toFixed(1):0}%</strong>)　|　現行→目標 差 <strong>${fmt(quoteT - quoteC)}</strong> VND (<strong>${quoteC>0?((quoteT - quoteC)/quoteC*100).toFixed(1):0}%</strong>)`;
+
+  document.getElementById("rate_display").innerHTML = `
+    <div><strong>BOM 模式</strong> — 多料件混合計算</div>
+    <div style="margin-top:6px; font-size:13px;">
+      自製件 <strong>${BOM_MADE.length}</strong> 項 | 外購件 <strong>${BOM_BUY.length}</strong> 項 | 工序 <strong>${BOM_OP.length}</strong> 項<br>
+      所有費率依當前 <strong>${MODE === "actual" ? "實際" : "目標"}</strong>模式即時計算
+    </div>`;
+};
+
+["b_yield","b_qty","b_setup","b_setup_machine","b_tool","b_tool_n"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("input", calcQuote);
+});
+
+function loadDemoBom() {
+  BOM_MADE = [
+    { id: genId(), pn:"012BK04470", name:"裝飾蓋 PC+ABS", machine:"small", cycle:45, cavity:8, weight:1.1, material:"PC+ABS", mat_price:60, sprue:10, loss:3, qty:1 },
+    { id: genId(), pn:"059BK04062", name:"15球頭加長 PC", machine:"small", cycle:55, cavity:4, weight:1.6, material:"PC", mat_price:65, sprue:10, loss:3, qty:1 },
+  ];
+  BOM_BUY = [
+    { id: genId(), pn:"1CTIR00015", name:"圓環雙拼磁鐵 N52", price:19545, loss:3, qty:1 },
+    { id: genId(), pn:"508BK00010", name:"PET片", price:2163, loss:3, qty:1 },
+    { id: genId(), pn:"1LSCS00131", name:"PWA3*16螺絲", price:88, loss:3, qty:1 },
+  ];
+  BOM_OP = [{ id: genId(), name:"裝配組裝", secs:66, cat:"assembly" }];
+  renderBomMade(); renderBomBuy(); renderBomOp();
+}
+loadDemoBom();
+
+// Init
+fillCatFilter();
+renderRates();
+renderMachines();
+calcQuote();
+renderAudit();
+renderSens();
+</script>
+</body>
+</html>
